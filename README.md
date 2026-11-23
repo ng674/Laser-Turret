@@ -9,10 +9,11 @@ and a planned MuJoCo digital twin. The immediate focus is reliable object tracki
 from recorded and live camera frames, followed by calibrated visual servoing in
 simulation.
 
-> **Project status:** active development. The current repository includes a
-> tested tracking baseline and complete V8 CAD/print handoff. Recorded-video
-> detection, calibration, MuJoCo dynamics, and physical motion control are still
-> under development.
+> **Project status:** active development. The current repository includes live
+> and recorded tracking, a measured-intrinsics calibration workflow, an
+> articulated MuJoCo model, a bounded controller baseline, and complete V8
+> CAD/print handoff. Physical motion control remains disabled and under
+> development.
 
 ![V8 turret assembly preview](cad/turret_v8_K1Max/reference/V5_assembly.png)
 
@@ -35,6 +36,8 @@ simulation.
 - C920 live single-target CSRT tracking with recorded video and timestamped JSONL telemetry.
 - Conservative loss detection and automatic non-person target reacquisition.
 - Session-level drift labeling, feature export, and interpretable logistic-regression baseline.
+- Quality-gated C920 checkerboard intrinsic calibration.
+- Live camera-track-to-MuJoCo visual-servo integration with safe lost-target hold.
 - Unit tests for filter and track lifecycle behavior.
 - Versioned runtime and safety configuration.
 - Complete V8 OpenSCAD source, individual STL exports, print batches, references,
@@ -117,6 +120,9 @@ Simulation dependencies can also be installed and verified with:
 make setup-sim
 make check-sim
 ```
+
+For the next measured camera-to-simulation increment, print the included C920
+checkerboard and follow [`docs/CAMERA_CALIBRATION.md`](docs/CAMERA_CALIBRATION.md).
 
 ## Repository layout
 
@@ -208,6 +214,7 @@ manifests and small deterministic fixtures are versioned.
 
 - [Project architecture](docs/ARCHITECTURE.md)
 - [Software and hardware interfaces](docs/INTERFACES.md)
+- [C920 camera calibration](docs/CAMERA_CALIBRATION.md)
 - [Incremental roadmap](docs/ROADMAP.md)
 - [CS 530 technique map](docs/COURSE_MAP.md)
 - [Project context](docs/PROJECT_CONTEXT.md)

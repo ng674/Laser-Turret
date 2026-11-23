@@ -1,0 +1,58 @@
+# C920 intrinsic calibration
+
+This procedure measures the camera matrix and lens distortion used by the
+pixel-to-bearing adapter. Calibration is tied to one camera mode, so the live
+tracker and calibration must both use 1280 x 720 unless a new calibration is
+recorded.
+
+## Print and verify the board
+
+Print `output/pdf/c920_checkerboard_9x6_20mm.pdf`, page 1 only, at **Actual
+Size / 100%** with every "fit" or scaling option disabled. The board has 9 x 6
+inner corners and 20 mm squares. Measure the 100 mm verification bar with a
+ruler; do not continue unless it is 100 mm to within normal printer/ruler
+tolerance. Keep the sheet flat on rigid cardboard or foam board.
+
+## Capture views
+
+Install the vision environment and start the interactive capture tool:
+
+```bash
+python -m pip install -e '.[vision,dev]'
+laser-turret-calibrate-camera \
+  --camera 0 --width 1280 --height 720 --fps 30 \
+  --output config/camera/c920_1280x720_intrinsics.json
+```
+
+Keep the C920 fixed. Hold the complete board in view and press `C` or Space to
+accept a detected pose. Press `U` to remove the most recent view and `Q` to
+calibrate. Capture at least 18 sharp, distinct views:
+
+- board centered, then near each edge and corner of the image;
+- close and far distances while every corner remains visible;
+- left/right and up/down tilts, not only front-facing views;
+- no repeated still poses, motion blur, glare, or bent paper.
+
+The command saves every accepted frame and session metadata under
+`runs/calibration/`. It writes the requested configuration file only when all
+quality gates pass: view count, reprojection error, frame coverage, distance
+variation, and pose diversity. A failed run leaves an `intrinsics_draft.json`
+with explicit `quality_failures`; it must not be used by the live simulator.
+
+## Acceptance and use
+
+The accepted JSON contains `measured: true`, the actual image size, camera
+matrix, distortion coefficients, per-view errors, coverage metrics, and the
+board geometry. Review the saved frames before committing the small JSON file;
+raw frame images remain local.
+
+Run the camera-to-MuJoCo path with the measured file:
+
+```bash
+python scripts/run_live_vision_sim.py \
+  --intrinsics config/camera/c920_1280x720_intrinsics.json
+```
+
+This calibrates camera intrinsics only. The camera-to-pan/tilt mechanical
+transform, joint zeros, directions, and limits are separate measurements before
+physical motion is enabled.

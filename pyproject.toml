@@ -22,6 +22,7 @@ laser-turret-annotate-track = "laser_turret.evaluation.annotate_track:main"
 laser-turret-label-drift = "laser_turret.evaluation.annotate_drift:main"
 laser-turret-export-drift-dataset = "laser_turret.evaluation.export_drift_dataset:main"
 laser-turret-train-drift = "laser_turret.evaluation.train_drift:main"
+laser-turret-calibrate-camera = "laser_turret.calibration.capture:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
