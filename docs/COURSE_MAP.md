@@ -9,7 +9,7 @@ calibration, and basic control remain deterministic.
 | Lecture | Course topic | Project use and evidence |
 |---:|---|---|
 | 1 | Principles of AI | Define the agent, observations, actions, environment properties, and success/failure metrics. |
-| 2 | ML Review | Establish non-ML and simple-ML baselines; keep train/validation/test sessions separate. |
+| 2 | ML Review | Compare handcrafted drift rules with an interpretable logistic-regression baseline; report confusion counts, precision, recall, and F1 on session-level train/validation/test splits. |
 | 3 | Data, Noise, and DNNs | Measure camera/detector noise; write a dataset card; train a detector only after a data audit. |
 | 4 | DNNs and Feature Spaces | Inspect detector embeddings/features and failure cases; compare frozen-backbone transfer learning with a simple detector. |
 | 5 | Robust Feature Spaces | Test lighting, background, scale, motion blur, and occlusion shifts; use augmentation and later simulation randomization. |

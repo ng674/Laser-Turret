@@ -32,6 +32,9 @@ simulation.
 - Dependency-free constant-velocity Kalman filter.
 - Multi-object nearest-neighbor association with confirmation and expiry.
 - Synthetic tracking demo, including a missed-detection interval.
+- C920 live single-target CSRT tracking with recorded video and timestamped JSONL telemetry.
+- Conservative loss detection and automatic non-person target reacquisition.
+- Session-level drift labeling, feature export, and interpretable logistic-regression baseline.
 - Unit tests for filter and track lifecycle behavior.
 - Versioned runtime and safety configuration.
 - Complete V8 OpenSCAD source, individual STL exports, print batches, references,
@@ -178,10 +181,12 @@ The detailed milestones and acceptance gates are in
 
 ## Evaluation
 
-Planned perception metrics include precision, recall, center error, filtered
-jitter, identity switches, fragmentation, reacquisition time, and end-to-end
-latency. Simulation metrics include pointing error, overshoot, settling time,
-limit violations, control effort, and target-loss behavior.
+Implemented perception evaluation includes sample rate, processing latency,
+center error, bounding-box IoU, jitter, loss, and reacquisition timing. The drift
+classifier pipeline reports confusion counts, precision, recall, accuracy, and
+F1 on whole-session splits. Additional planned perception metrics include
+identity switches and fragmentation. Simulation metrics include pointing error,
+overshoot, settling time, limit violations, control effort, and target-loss behavior.
 
 Recordings are split by session rather than adjacent frames to avoid data leakage.
 Raw recordings, trained weights, and generated run output remain outside Git;

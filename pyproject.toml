@@ -10,10 +10,18 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-vision = ["numpy>=2.0", "opencv-python>=4.10"]
-ml = ["torch>=2.5", "torchvision>=0.20"]
+vision = ["numpy>=2.0", "opencv-contrib-python>=4.10"]
+ml = ["numpy>=2.0", "torch>=2.5", "torchvision>=0.20"]
 sim = ["mujoco>=3.2", "gymnasium>=1.0"]
 dev = ["pytest>=8.0", "ruff>=0.8", "mypy>=1.13"]
+
+[project.scripts]
+laser-turret-live-track = "laser_turret.detection.live_tracker:main"
+laser-turret-evaluate-track = "laser_turret.evaluation.tracking_report:main"
+laser-turret-annotate-track = "laser_turret.evaluation.annotate_track:main"
+laser-turret-label-drift = "laser_turret.evaluation.annotate_drift:main"
+laser-turret-export-drift-dataset = "laser_turret.evaluation.export_drift_dataset:main"
+laser-turret-train-drift = "laser_turret.evaluation.train_drift:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
