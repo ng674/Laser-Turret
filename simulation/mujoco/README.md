@@ -1,71 +1,73 @@
 # Simplified V8 turret in MuJoCo
 
-`turret.xml` is a kinematic two-axis twin of `cad/turret_v8_K1Max/cad/main.scad`
-built from box and cylinder primitives. It is for checking geometry, pointing,
-and controller behaviour. It is not a validated dynamic model.
+`turret.xml` combines the partner branch's detailed CAD interpretation with the
+bounded runtime adapter and controller-driven demo developed on `nikil-dev`. It
+is for geometry, pointing, controller, and safety-state experiments—not a
+validated dynamic model.
+
+The model has exactly two actuated hinges. The C920 is fixed to the foundation,
+matching the current V8 assembly rather than rotating with the head.
 
 ## Run
 
 ```bash
-make setup-sim                                      # once: creates .venv with MuJoCo
-.venv/bin/python -m mujoco.viewer --mjcf simulation/mujoco/turret.xml
-.venv/bin/python simulation/mujoco/render_turret.py # headless PNGs in runs/mujoco/
-.venv/bin/python simulation/mujoco/render_turret.py --pan-deg 30 --tilt-deg -15
+make check-sim
+.venv/bin/python scripts/run_mujoco_demo.py
+.venv/bin/python scripts/run_mujoco_demo.py \
+  --video runs/simulation/mujoco_servo_sweep.mp4
+.venv/bin/python simulation/mujoco/render_turret.py
 ```
 
-In the viewer, open the Control panel and drag the `pan` and `tilt` sliders.
+The MP4 option also needs the repository's `vision` extra. For an interactive
+viewer on macOS:
 
-## Frames
+```bash
+mjpython scripts/run_mujoco_demo.py --viewer
+```
 
-- World frame = OpenSCAD assembly frame, mm converted to m. +Z up. At zero pose
-  the emitter barrel and the camera both face world -Y.
-- `pan` hinge: axis +Z, origin (0, 0, 68 mm) = foundation 8 + legs 50 + horn
-  gap 10 (`main.scad` line 137). Positive pan turns the -Y aim toward +X.
-- `tilt` hinge: axis +X of the pan frame, origin (-21, 0, 39) mm in the pan
-  frame = carrier wall -31 + horn gap 10, height 39 (`main.scad` line 141).
-  Positive tilt turns the aim downward. The OpenSCAD head geometry is mapped
-  into the pan-aligned tilt body by (x, y, z) -> (z, y, -x), which is the
-  `rotate([0,90,0])` on line 141.
-- `base_camera`: fixed to the base at (125, -39, 153) mm, looking along -Y with
-  image-up = +Z. It does not move with the turret.
+## Frames and signs
 
-## Source dimensions
+- World frame is the OpenSCAD assembly frame converted from millimetres to
+  metres: +Z up and the zero-pose aim direction along world -Y.
+- `pan` is at `(0, 0, 0.068)` m with axis +Z. Positive pan turns the -Y aim
+  direction toward +X.
+- The CAD tilt hinge line is pan-local X at `(-0.021, 0, 0.039)` m. The MuJoCo
+  joint axis is **-X**, so positive tilt points upward as required by
+  `docs/INTERFACES.md`. This sign intentionally differs from a literal positive
+  OpenSCAD rotation around +X.
+- `base_camera` is fixed at `(0.125, -0.039, 0.153)` m, looking along -Y with
+  image-right = world -X and image-up = world +Z.
 
-| Body | Source in `main.scad` | Simplification |
+## CAD-derived geometry
+
+OpenSCAD millimetres are converted to metres by multiplying by `0.001`.
+
+| Body | OpenSCAD source | Simplification |
 |---|---|---|
-| Foundation 230 x 100 x 8 mm, centre x = 60 | `shared_base()`, l. 68-80 | box; holes, slots, riser omitted |
-| Legs at x = +/-46, 50 mm tall | `leg()`, l. 43-46 | two flanges + web |
-| Servo deck 110 x 86 x 5 mm at z 58 | `base()`, l. 40-42 | box |
-| Servo body 45.22 x 24.72 x 32 mm, axis offset 10.11 | l. 7-8, `servo_proxy()` | box (ST3215-HS drawing) |
-| Horn d 19.2 x 3.2 mm, spacer d 19 x 6.8 mm | l. 12-14, 34 | cylinders |
-| Carrier plate 66 x 76 x 5, wall 5 x 76 x 64 | `carrier()`, l. 48-52 | two boxes; gussets omitted |
-| Head plates and saddle | `head()`, l. 55-63 | three boxes |
-| Emitter barrel d 10.5 x 19 mm | l. 18, 141 | cylinder; nothing is emitted |
-| Camera post, pad, 94 x 71 x 43.3 envelope | l. 89-107, 143-146 | boxes; envelope, not real shape |
+| Foundation, 230 x 100 x 8 mm, center X=60 mm | `shared_base()` | box; holes/slots omitted |
+| Legs at X=+/-46 mm, 50 mm tall | `leg()` | two flanges and web per leg |
+| Servo deck, 110 x 86 x 5 mm at Z=58 mm | `base()` | box |
+| Servo, 45.22 x 24.72 x 32 mm | drawing and `servo_proxy()` | box |
+| Horn d19.2 x 3.2 mm; spacer d19 x 6.8 mm | `horn_spacer()` | cylinders |
+| Carrier plate 66 x 76 x 5 mm; wall 5 x 76 x 64 mm | `carrier()` | two boxes; gussets omitted |
+| Tilt origin `[-31 + horn_gap, 0, 39]` mm | assembly transform | `[-0.021, 0, 0.039]` m |
+| Head plates and saddle | `head()` | three boxes mapped by `(x,y,z)->(z,y,-x)` |
+| Dummy payload d10.5 x 19 mm | assembly barrel proxy | inert cylinder; nothing emitted |
+| Camera post, pad, 94 x 71 x 43.3 mm envelope | `camera_post()`, `camera_pad()` | boxes |
 
-Excluded: electronics tray, tray feet, switch cradle, breadboard, fasteners,
-fit coupons, and print batches.
+Electronics, print supports, fasteners, fit coupons, and print-batch layout are
+excluded because they do not affect the two-axis kinematics.
 
-## Provisional values (none are measured)
+## Provisional, unmeasured physics
 
-- Mass: uniform density 1240 kg/m^3 (nominal PLA) for printed parts and
-  1500 kg/m^3 for servo boxes. Infill, fasteners, and the real servo, camera and
-  emitter masses are not modelled.
-- Joint armature 0.001 kg m^2 and damping 0.002 N m s/rad stand in for gearbox
-  inertia and friction.
-- Position actuators: kp = 1.0 N m/rad, critically damped, no torque limit.
-  Gravity leaves a small tilt offset (about 0.15 degrees at zero pose).
-- Joint ranges copy the fake plant's provisional soft limits: pan +/-90,
-  tilt +/-45 degrees.
-- `base_camera` fovy = 45 degrees is a placeholder. Do not use it for
-  pixel-to-bearing calibration.
-- Collisions between turret parts are disabled; the model cannot detect
-  self-interference at extreme poses.
-- `hardware/PARTS.md` lists the DFRobot SER0044 servo, while the CAD uses the
-  ST3215-HS outline. This model follows the CAD.
+- pan limits +/-90 degrees and tilt limits +/-45 degrees;
+- nominal 1240 kg/m^3 printed density and 1500 kg/m^3 servo-proxy density;
+- primitive-derived inertia and centers of mass;
+- joint armature 0.001 kg m^2, damping 0.08 N m s/rad, and friction loss 0.01 N m;
+- position gain 8, velocity gain 0.8, and +/-2 N m actuator force limits;
+- 45-degree C920 vertical field of view;
+- exact camera extrinsics and joint zero offsets;
+- collisions between simplified turret bodies are disabled.
 
-## Not yet done
-
-`src/laser_turret/simulation/mujoco_plant.py`, the adapter that gives this model
-the same `step(command, dt)` interface as `TwoAxisPlant`, and scripted target
-fixtures.
+Replace these only after measuring the assembled hardware. The model contains no
+hardware adapter and no optical-source activation.

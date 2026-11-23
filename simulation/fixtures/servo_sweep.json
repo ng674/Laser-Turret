@@ -1,0 +1,9 @@
+{
+  "description": "Simulation-only pan/tilt bearing sequence in degrees.",
+  "dt_s": 0.01,
+  "segments": [
+    {"duration_s": 1.5, "pan_deg": 20.0, "tilt_deg": 8.0},
+    {"duration_s": 2.0, "pan_deg": -25.0, "tilt_deg": -10.0},
+    {"duration_s": 1.5, "pan_deg": 0.0, "tilt_deg": 0.0}
+  ]
+}

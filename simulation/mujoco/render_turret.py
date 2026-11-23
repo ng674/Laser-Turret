@@ -1,19 +1,11 @@
-"""Render the simplified V8 turret MJCF to PNG files, headless.
-
-Usage (from the repository root):
-
-    .venv/bin/python simulation/mujoco/render_turret.py
-    .venv/bin/python simulation/mujoco/render_turret.py --pan-deg 30 --tilt-deg -15
-
-Writes an overview image and a view from the fixed base camera for each pose to
-runs/mujoco/ (git-ignored). Images are for inspecting geometry and pointing only;
-the base camera uses a placeholder field of view, not a calibrated one.
-"""
+"""Render deterministic overview and fixed-camera PNGs from the V8 MJCF."""
 
 from __future__ import annotations
 
 import argparse
 import math
+import struct
+import zlib
 from pathlib import Path
 
 import mujoco
@@ -29,8 +21,8 @@ SETTLE_S = 1.0
 def settle(model: mujoco.MjModel, data: mujoco.MjData, pan_rad: float, tilt_rad: float) -> None:
     """Command both position actuators and step until the head settles."""
 
-    data.ctrl[model.actuator("pan").id] = pan_rad
-    data.ctrl[model.actuator("tilt").id] = tilt_rad
+    data.ctrl[model.actuator("pan_servo_position").id] = pan_rad
+    data.ctrl[model.actuator("tilt_servo_position").id] = tilt_rad
     for _ in range(int(SETTLE_S / model.opt.timestep)):
         mujoco.mj_step(model, data)
 
@@ -45,16 +37,14 @@ def overview_camera() -> mujoco.MjvCamera:
 
 
 def save_png(path: Path, pixels: np.ndarray) -> None:
-    """Write an RGB uint8 array as PNG without third-party image libraries."""
-
-    import struct
-    import zlib
+    """Write an RGB uint8 array as PNG without an image-library dependency."""
 
     height, width, _ = pixels.shape
     raw = b"".join(b"\x00" + pixels[row].tobytes() for row in range(height))
 
     def chunk(tag: bytes, body: bytes) -> bytes:
-        return struct.pack(">I", len(body)) + tag + body + struct.pack(">I", zlib.crc32(tag + body))
+        checksum = zlib.crc32(tag + body)
+        return struct.pack(">I", len(body)) + tag + body + struct.pack(">I", checksum)
 
     header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
     path.write_bytes(
@@ -66,7 +56,7 @@ def save_png(path: Path, pixels: np.ndarray) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pan-deg", type=float, help="single pose: pan angle in degrees")
     parser.add_argument("--tilt-deg", type=float, default=0.0, help="single pose: tilt in degrees")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
@@ -76,7 +66,6 @@ def main() -> int:
 
     poses = DEFAULT_POSES_DEG if args.pan_deg is None else ((args.pan_deg, args.tilt_deg),)
     args.output.mkdir(parents=True, exist_ok=True)
-
     model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
     data = mujoco.MjData(model)
     with mujoco.Renderer(model, height=args.height, width=args.width) as renderer:
@@ -88,7 +77,7 @@ def main() -> int:
                 path = args.output / f"{tag}_{view}.png"
                 save_png(path, renderer.render())
                 print(path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path)
-            pan, tilt = (math.degrees(v) for v in data.qpos[:2])
+            pan, tilt = (math.degrees(value) for value in data.qpos[:2])
             print(f"  settled pan={pan:.2f} deg tilt={tilt:.2f} deg")
     return 0
 
