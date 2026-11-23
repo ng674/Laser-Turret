@@ -80,7 +80,7 @@
 
     <!-- Pan origin = foundation 8 + legs/deck 50 + horn gap 10 = 68 mm. -->
     <body name="pan" pos="0 0 0.068">
-      <joint name="pan" class="axis" axis="0 0 1" range="-1.5707963 1.5707963"/>
+      <joint name="pan" class="axis" axis="0 0 -1" range="-1.5707963 1.5707963"/>
       <geom name="pan_horn_spacer" class="horn" pos="0 0 -0.0034" size="0.0095 0.0034"/>
       <geom name="carrier_plate" class="moving" pos="0 0 0.0025" size="0.033 0.038 0.0025"/>
       <geom name="carrier_wall" class="moving" pos="-0.0285 0 0.032"

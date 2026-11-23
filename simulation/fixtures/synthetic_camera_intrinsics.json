@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "synthetic-test-only; never use for the live C920",
+  "measured": false,
+  "image_size": [1280, 720],
+  "camera_matrix": [
+    [900.0, 0.0, 640.0],
+    [0.0, 900.0, 360.0],
+    [0.0, 0.0, 1.0]
+  ],
+  "distortion": [0.0, 0.0, 0.0, 0.0, 0.0]
+}

@@ -17,7 +17,11 @@ DEFAULT_FIXTURE = ROOT / "simulation" / "fixtures" / "servo_sweep.json"
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run the simulation-only V8 servo sweep.")
     parser.add_argument("--fixture", type=Path, default=DEFAULT_FIXTURE)
-    parser.add_argument("--viewer", action="store_true", help="open MuJoCo's interactive viewer")
+    parser.add_argument(
+        "--viewer",
+        action="store_true",
+        help="open MuJoCo's viewer and keep it open after the scripted sweep",
+    )
     parser.add_argument("--video", type=Path, help="write a 640x480 MP4 overview")
     parser.add_argument("--render-fps", type=float, default=30.0)
     return parser
@@ -103,6 +107,11 @@ def run(*, fixture: Path, viewer: bool, video: Path | None, render_fps: float) -
                 f"state=({math.degrees(state.pan_rad):+.2f}, "
                 f"{math.degrees(state.tilt_rad):+.2f}) deg"
             )
+        if passive_viewer is not None:
+            print("servo sweep complete; close the MuJoCo window to exit")
+            while passive_viewer.is_running():
+                passive_viewer.sync()
+                time.sleep(0.02)
     finally:
         if passive_viewer is not None:
             passive_viewer.close()

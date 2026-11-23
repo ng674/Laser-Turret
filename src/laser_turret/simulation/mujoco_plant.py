@@ -39,6 +39,11 @@ class MujocoPlant:
         self._tilt_joint = self._required_id(mujoco.mjtObj.mjOBJ_JOINT, "tilt")
         self._pan_actuator = self._required_id(mujoco.mjtObj.mjOBJ_ACTUATOR, "pan_servo_position")
         self._tilt_actuator = self._required_id(mujoco.mjtObj.mjOBJ_ACTUATOR, "tilt_servo_position")
+        self._camera_site = self._required_id(mujoco.mjtObj.mjOBJ_SITE, "camera_optical_center")
+        target_body = self._required_id(mujoco.mjtObj.mjOBJ_BODY, "visual_target")
+        self._target_mocap = int(self.model.body_mocapid[target_body])
+        if self._target_mocap < 0:
+            raise ValueError("visual_target must be a mocap body")
         self._pan_qpos = int(self.model.jnt_qposadr[self._pan_joint])
         self._tilt_qpos = int(self.model.jnt_qposadr[self._tilt_joint])
         self._pan_dof = int(self.model.jnt_dofadr[self._pan_joint])
@@ -95,6 +100,27 @@ class MujocoPlant:
         """Return the exact simulated pan and tilt observation."""
 
         return (self.pan_rad, self.tilt_rad)
+
+    def set_visual_target_from_bearing(
+        self, pan_rad: float, tilt_rad: float, *, distance_m: float = 0.8
+    ) -> None:
+        """Place the inert green marker along a camera-frame bearing for visualization."""
+
+        if not all(math.isfinite(value) for value in (pan_rad, tilt_rad, distance_m)):
+            raise ValueError("target bearing and distance must be finite")
+        if distance_m <= 0.0:
+            raise ValueError("target distance must be positive")
+        origin = self.data.site_xpos[self._camera_site]
+        cos_tilt = math.cos(tilt_rad)
+        direction = (
+            -math.sin(pan_rad) * cos_tilt,
+            -math.cos(pan_rad) * cos_tilt,
+            math.sin(tilt_rad),
+        )
+        self.data.mocap_pos[self._target_mocap] = [
+            float(origin[index]) + distance_m * direction[index] for index in range(3)
+        ]
+        self._mj.mj_forward(self.model, self.data)
 
     def step(self, command: JointCommand, dt: float) -> PlantState:
         """Advance the model while enforcing command expiry and safe modes."""

@@ -3,9 +3,10 @@ import unittest
 from laser_turret.detection.live_tracker import (
     _bbox_visible_fraction,
     _full_resolution_bbox,
+    _record_sample,
     _tracker_bbox,
 )
-from laser_turret.tracking.single_target import BoundingBox
+from laser_turret.tracking.single_target import BoundingBox, SingleTargetEstimator
 
 
 class TrackerCoordinateScalingTests(unittest.TestCase):
@@ -35,6 +36,21 @@ class TrackerCoordinateScalingTests(unittest.TestCase):
         self.assertAlmostEqual(_bbox_visible_fraction(frame, (590, 20, 100, 200)), 0.5)
         self.assertEqual(_bbox_visible_fraction(frame, (700, 20, 100, 200)), 0.0)
         self.assertEqual(_bbox_visible_fraction(frame, (10, 20, 0, 200)), 0.0)
+
+
+class SampleSinkTests(unittest.TestCase):
+    def test_record_sample_forwards_exact_sample_to_integration_sink(self) -> None:
+        recorded = []
+        forwarded = []
+
+        class Recorder:
+            def write_sample(self, sample: object) -> None:
+                recorded.append(sample)
+
+        sample = SingleTargetEstimator("bottle").initialize(BoundingBox(10, 20, 30, 40), 0.0, 1)
+        _record_sample(Recorder(), sample, forwarded.append)
+        self.assertEqual(recorded, [sample])
+        self.assertEqual(forwarded, [sample])
 
 
 if __name__ == "__main__":

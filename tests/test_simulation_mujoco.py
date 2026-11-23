@@ -42,13 +42,18 @@ class MujocoPlantTests(unittest.TestCase):
             self.assertAlmostEqual(actual, expected, places=6)
 
     def test_joint_axes_parentage_and_positive_tilt_sign(self) -> None:
-        self.assertEqual(list(self.plant.model.joint("pan").axis), [0.0, 0.0, 1.0])
+        self.assertEqual(list(self.plant.model.joint("pan").axis), [0.0, 0.0, -1.0])
         self.assertEqual(list(self.plant.model.joint("tilt").axis), [-1.0, 0.0, 0.0])
         self.assertEqual(self.plant.model.body("tilt").parentid[0], self.plant.model.body("pan").id)
         self.plant.reset(tilt_rad=math.radians(10))
         tilt_rotation = self.plant.data.body("tilt").xmat.reshape(3, 3)
         aim_world = tilt_rotation @ (0.0, -1.0, 0.0)
         self.assertGreater(aim_world[2], 0.0)
+
+        self.plant.reset(pan_rad=math.radians(10))
+        pan_rotation = self.plant.data.body("pan").xmat.reshape(3, 3)
+        aim_world = pan_rotation @ (0.0, -1.0, 0.0)
+        self.assertLess(aim_world[0], 0.0)
 
     def test_zero_pose_aims_along_negative_world_y(self) -> None:
         self.plant.reset()
@@ -61,6 +66,14 @@ class MujocoPlantTests(unittest.TestCase):
             self.plant.tilt_limits_rad, (-math.pi / 4, math.pi / 4), strict=True
         ):
             self.assertAlmostEqual(actual, expected, places=6)
+
+    def test_visual_target_uses_image_right_and_up_bearing_signs(self) -> None:
+        origin = self.plant.data.site("camera_optical_center").xpos.copy()
+        self.plant.set_visual_target_from_bearing(math.radians(20), math.radians(10))
+        target = self.plant.data.body("visual_target").xpos
+        self.assertLess(target[0], origin[0])
+        self.assertLess(target[1], origin[1])
+        self.assertGreater(target[2], origin[2])
 
     def test_active_position_commands_move_both_servo_joints(self) -> None:
         command = self.command(ControlMode.ACTIVE, math.radians(20), math.radians(8))

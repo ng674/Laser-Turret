@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections import deque
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
@@ -213,6 +213,16 @@ class SessionRecorder:
         self._write_metadata()
 
 
+def _record_sample(
+    recorder: SessionRecorder,
+    sample: SingleTargetSample,
+    sample_sink: Callable[[SingleTargetSample], None] | None,
+) -> None:
+    recorder.write_sample(sample)
+    if sample_sink is not None:
+        sample_sink(sample)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Select and track one approved object in the live C920 feed."
@@ -249,7 +259,11 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def run(args: argparse.Namespace) -> int:
+def run(
+    args: argparse.Namespace,
+    *,
+    sample_sink: Callable[[SingleTargetSample], None] | None = None,
+) -> int:
     try:
         import cv2
     except ImportError as error:
@@ -367,7 +381,7 @@ def run(args: argparse.Namespace) -> int:
                         reacquirer.start_loss()
                     tracker = None
                     status = "TARGET LOST - press S to reselect"
-                recorder.write_sample(latest_sample)
+                _record_sample(recorder, latest_sample, sample_sink)
             elif (
                 estimator is not None
                 and latest_sample is not None
@@ -390,9 +404,7 @@ def run(args: argparse.Namespace) -> int:
                     tracker.init(working_frame, candidate.bbox)
                     bbox = _full_resolution_bbox(candidate.bbox, args.tracking_scale)
                     estimator = SingleTargetEstimator(args.label)
-                    latest_sample = estimator.initialize(
-                        bbox, packet.timestamp_s, packet.frame_id
-                    )
+                    latest_sample = estimator.initialize(bbox, packet.timestamp_s, packet.frame_id)
                     latest_sample = replace(
                         latest_sample,
                         state="reacquired",
@@ -409,7 +421,7 @@ def run(args: argparse.Namespace) -> int:
                         confirmations=candidate.confirmations,
                         source=candidate.source,
                     )
-                    recorder.write_sample(latest_sample)
+                    _record_sample(recorder, latest_sample, sample_sink)
                     trail.clear()
                     status = f"AUTO REACQUIRED: {args.label} ({candidate.score:.2f})"
                 else:
@@ -418,7 +430,7 @@ def run(args: argparse.Namespace) -> int:
                         packet.frame_id,
                         processing_latency_ms=processing_latency_ms,
                     )
-                    recorder.write_sample(latest_sample)
+                    _record_sample(recorder, latest_sample, sample_sink)
                     pending = reacquirer.last_candidate if reacquirer is not None else None
                     if not search_allowed:
                         status = "SEARCH PAUSED - face or scene motion"
@@ -498,7 +510,9 @@ def run(args: argparse.Namespace) -> int:
                 latest_sample = None
                 trail.clear()
                 status = "RESET - press S or Space to select"
-                recorder.write_event("target_reset", frame_id=packet.frame_id, timestamp_s=packet.timestamp_s)
+                recorder.write_event(
+                    "target_reset", frame_id=packet.frame_id, timestamp_s=packet.timestamp_s
+                )
             elif key in (ord("s"), ord(" ")):
                 selection = cv2.selectROI(
                     WINDOW_NAME,
@@ -510,9 +524,7 @@ def run(args: argparse.Namespace) -> int:
                 if selection[2] > 0 and selection[3] > 0:
                     is_reacquisition = latest_sample is not None and latest_sample.state == "lost"
                     bbox = _full_resolution_bbox(selection, args.display_scale)
-                    working_frame = _tracking_frame(
-                        cv2, packet.image, args.tracking_scale
-                    )
+                    working_frame = _tracking_frame(cv2, packet.image, args.tracking_scale)
                     tracker_bbox = _tracker_bbox(bbox, args.tracking_scale)
                     tracker = _create_csrt_tracker(cv2)
                     tracker.init(working_frame, tracker_bbox)
@@ -540,9 +552,11 @@ def run(args: argparse.Namespace) -> int:
                                 "height": bbox.height,
                             },
                         )
-                        recorder.write_sample(latest_sample)
+                        _record_sample(recorder, latest_sample, sample_sink)
                     else:
                         recorder.write_event("target_selected", **latest_sample.to_record())
+                        if sample_sink is not None:
+                            sample_sink(latest_sample)
                     status = f"TRACKING: {args.label}"
                 else:
                     status = "Selection cancelled"

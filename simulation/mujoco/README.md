@@ -15,6 +15,7 @@ make check-sim
 .venv/bin/python scripts/run_mujoco_demo.py
 .venv/bin/python scripts/run_mujoco_demo.py \
   --video runs/simulation/mujoco_servo_sweep.mp4
+.venv/bin/python scripts/run_vision_sim_demo.py
 .venv/bin/python simulation/mujoco/render_turret.py
 ```
 
@@ -25,12 +26,29 @@ viewer on macOS:
 mjpython scripts/run_mujoco_demo.py --viewer
 ```
 
+`run_vision_sim_demo.py` is the camera/simulation integration acceptance demo.
+It uses explicitly synthetic intrinsics and generated tracker samples, never the
+live C920. Image-center motion drives `PinholeBearingAdapter`, `BoundedPID`, and
+`MujocoPlant`; lost samples must enter `HOLD`.
+
+After a measured C920 calibration exists, the live simulation command is:
+
+```bash
+.venv/bin/mjpython scripts/run_live_vision_sim.py \
+  --calibration config/c920_intrinsics_1280x720.json \
+  --label bottle
+```
+
+The command refuses synthetic calibration and resolution mismatches. It controls
+only MuJoCo; it has no hardware or optical-source path.
+
 ## Frames and signs
 
 - World frame is the OpenSCAD assembly frame converted from millimetres to
   metres: +Z up and the zero-pose aim direction along world -Y.
-- `pan` is at `(0, 0, 0.068)` m with axis +Z. Positive pan turns the -Y aim
-  direction toward +X.
+- The CAD pan hinge line is world Z at `(0, 0, 0.068)` m. The MuJoCo joint
+  axis is **-Z**, so positive pan points toward camera image-right (world -X).
+  This sign intentionally differs from a literal positive OpenSCAD rotation.
 - The CAD tilt hinge line is pan-local X at `(-0.021, 0, 0.039)` m. The MuJoCo
   joint axis is **-X**, so positive tilt points upward as required by
   `docs/INTERFACES.md`. This sign intentionally differs from a literal positive
