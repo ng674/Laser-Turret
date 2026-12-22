@@ -12,6 +12,7 @@ import glob
 import os
 import select
 import struct
+import subprocess
 import sys
 import time
 
@@ -35,10 +36,14 @@ class SerialPort:
 
         self.path = path
         self._termios = termios
+        owner = subprocess.run(["lsof", "-t", path], capture_output=True, text=True, check=False)
+        if owner.stdout.strip() or owner.returncode not in (0, 1):
+            raise RuntimeError(f"{path}: already owned or exclusive-ownership check failed")
         self.fd = os.open(path, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
         self._saved = termios.tcgetattr(self.fd)
         self._buffer = b""
         try:
+            fcntl.ioctl(self.fd, termios.TIOCEXCL)
             tty.setraw(self.fd)
             attributes = termios.tcgetattr(self.fd)
             attributes[2] |= termios.CLOCAL | termios.CREAD
@@ -58,6 +63,9 @@ class SerialPort:
 
     def close(self) -> None:
         try:
+            import fcntl
+
+            fcntl.ioctl(self.fd, self._termios.TIOCNXCL)
             self._termios.tcsetattr(self.fd, self._termios.TCSANOW, self._saved)
         finally:
             os.close(self.fd)

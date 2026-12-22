@@ -1,0 +1,18 @@
+# Fast software-only train/save/load/evaluate check. These are not production policies.
+[tracker_ppo]
+total_steps = 256
+rollout_steps = 128
+minibatch_size = 32
+epochs = 1
+
+[firing_ppo]
+total_steps = 256
+rollout_steps = 128
+minibatch_size = 32
+epochs = 1
+
+[evaluation]
+episodes = 3
+tuning_episodes = 2
+pid_lead_candidates_s = [0.0, 0.2]
+rule_consecutive_candidates = [1, 2]

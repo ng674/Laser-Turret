@@ -143,6 +143,8 @@ class AxisMapping:
             raise ValueError("sign must be +1 or -1")
 
     def to_steps(self, angle_rad: float) -> int:
+        if not math.isfinite(angle_rad):
+            raise ValueError("joint command must be finite")
         raw = self.home_steps + self.sign * angle_rad * STEPS_PER_REVOLUTION / (2.0 * math.pi)
         return int(min(max(round(raw), self.min_steps), self.max_steps))
 

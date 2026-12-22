@@ -1,10 +1,10 @@
-# Hardware status and ownership — 2026-12-21
+# Hardware status — 2026-12-22
 
-The user continues wiring/soldering in the original hardware chat. The separate
-Q-learning/webcam chat owns software, simulation, replay and camera diagnostics.
-It must not open servo/Pico serial ports, flash firmware, move motors, or change
-wiring. Do not assume a camera working on the computer means it is mounted or
-calibrated to the pan/tilt assembly. No new physical tests were run for this sync.
+This is the nikil-dev experiment. The user authorized merging the abhi-dev agent
+with the current hardware work; main remains unchanged. See
+[AGENT_INTEGRATION.md](../docs/AGENT_INTEGRATION.md) for verified results and limits.
+No USB hardware ports were available during this integration: protocol emulators
+and recorded video passed, but no new physical motion or optical test was run.
 
 ## Delivered configuration
 
@@ -16,12 +16,12 @@ calibrated to the pan/tilt assembly. No new physical tests were run for this syn
 | E4 / E5 | Two Waveshare ST3215-HS bus servos | Assembled and configured. Current logical mapping below supersedes early ID labels. |
 | E6 | Original Raspberry Pi Pico, RP2040, headers fitted | MicroPython 1.29.0; switch-control firmware installed. Not the servo driver. |
 | E7 | Wonrabai / Waveshare-compatible Bus Servo Adapter (A) | Computer-to-servo USB bus bridge. |
-| Camera | Logitech C920 / C920S series, fixed mounting plan | User reports working webcam; discovery, capture mode, mounting and calibration require current checks. |
-| E15 | Daier KCD2-201-B, four-terminal DPST rocker | Wires being soldered and insulated; manual cutoff is NOT yet installed/qualified. |
-| E17 | VLM-650-01 LPO low-power laser module | Still boxed, disconnected. No optical activation in the software task. |
+| Camera | Logitech C920 / C920S series, fixed mounting plan | Fixed webcam is assembled and has worked in earlier tracking tests. Current live availability and measured calibration still require checks. |
+| E15 | Daier KCD2-201-B, four-terminal DPST rocker | User completed soldering, insulation and mounting; manual ON/OFF LED checks passed. No independent interlock qualification claimed. |
+| E17 | VLM-650-01 LPO low-power laser module | Opened, leads extended and mounted; user observed earlier manual pulses. No optical activation during this integration. |
 
-The printed assembly is largely assembled. The switch cradle/manual-switch branch
-and final electronics wiring are still being completed. Older bearings, shafts,
+The user reports the assembly and wiring are now connected. Updated cable routing
+and electrical readiness still need a current physical check before movement. Older bearings, shafts,
 DFRobot servo and analog-feedback descriptions in procurement files are historical.
 
 ## Current servo roles and checked range
@@ -71,10 +71,12 @@ Pico ARM/PULSE commands.
   assumptions. A fixed offset camera cannot use pixels as joint angles directly.
 - Reconcile simulation limits and dynamics with bench evidence, marking all other
   mass, friction, backlash, latency and geometry parameters provisional.
-- Train/evaluate Q-learning in simulation and recorded replay, with PID comparison.
-- Physical camera-to-motor tracking is a later, separately authorized milestone
-  after calibration and manual-stop/assembly readiness. No such run is authorized
-  by the software handoff prompt.
+- The original Q-learning/PID approach remains available. The new PPO branch was
+  evaluated against PID and recorded video; see the integration report.
+- Motor mode rejects missing measured intrinsics/extrinsics and unverified signs.
+  The new profile starts at ±10° pan / ±5° tilt, with explicit operator enable.
+- Use laser-disconnected physical checks after accepted calibration. The learned
+  firing policy produces simulation/preview decisions only; it cannot open Pico.
 
 ## Provenance
 

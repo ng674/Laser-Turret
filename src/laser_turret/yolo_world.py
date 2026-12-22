@@ -154,16 +154,19 @@ class UltralyticsYoloWorld:
 
     def _predict(self, image_bgr: Any) -> Any:
         settings = self._settings
-        return self._model.predict(
-            image_bgr,
-            conf=settings.detection_confidence,
-            iou=settings.nms_iou,
-            imgsz=settings.image_size,
-            max_det=settings.max_detections,
-            half=settings.half,
-            device=self.device,
-            verbose=False,
-        )
+        options = {
+            "conf": settings.detection_confidence,
+            "iou": settings.nms_iou,
+            "imgsz": settings.image_size,
+            "max_det": settings.max_detections,
+            "device": self.device,
+            "verbose": False,
+        }
+        # FP32 is the default. Omitting the false legacy keyword avoids a warning
+        # on every frame with recent Ultralytics, while retaining older CUDA FP16.
+        if settings.half:
+            options["half"] = True
+        return self._model.predict(image_bgr, **options)
 
     def detect(self, image_bgr: Any) -> list[Detection]:
         if not self._classes:

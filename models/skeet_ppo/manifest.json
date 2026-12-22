@@ -1,0 +1,12 @@
+{
+  "schema": "laser_turret.policy_bundle/v1",
+  "source_branch": "abhi-dev",
+  "source_commit": "42181d5",
+  "sha256": {
+    "tracker.pt": "cda931f4ed72bc7869ade74db19032408f8f6b15145e0951cfe44e2716ce3357",
+    "firing.pt": "21069e854d4e4ac8032a2a53f8f2f907882e2aa39589016eb3699aa5d1a08814",
+    "config.toml": "027b891c4ab616a9ea00ba963cb049c65d61c8edec907a7c34c67e39e69449bf",
+    "run.json": "b0456bf8d02dec40b1b597f7278de8e36122c2365110330b45149fe5df6ea92e"
+  },
+  "physical_calibration": "not measured; no physical optical activation permitted from this runtime"
+}

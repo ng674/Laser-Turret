@@ -1,0 +1,38 @@
+{
+  "kind": "single recorded-frame compatibility probe, not an accuracy benchmark",
+  "hardware_opened": false,
+  "detector": {
+    "implementation": "ultralytics.YOLOWorld",
+    "task": "open_vocabulary_detection",
+    "model": "runs/model_cache/yolov8s-worldv2.pt",
+    "weights_sha256": "9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792",
+    "image_size": 640,
+    "detection_confidence": 0.05,
+    "nms_iou": 0.5,
+    "half": false,
+    "classes": [
+      "chair",
+      "person",
+      "face"
+    ],
+    "model_load_s": 1.0074604999972507,
+    "mps_fallback_reason": null,
+    "ultralytics_version": "8.4.253",
+    "device": "mps",
+    "accelerator": "Apple Metal Performance Shaders",
+    "torch_version": "2.16.0"
+  },
+  "warm_inference_seconds": [
+    0.014562415890395641,
+    0.015286415931768715,
+    0.014325916999951005,
+    0.014509540982544422,
+    0.015785333001986146
+  ],
+  "detections": [
+    {
+      "label": "chair",
+      "score": 0.8364142775535583
+    }
+  ]
+}

@@ -8,6 +8,7 @@ bench-checked encoder envelope in servo_roles.json, and any fault disables torqu
 
 from __future__ import annotations
 
+import math
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -158,17 +159,21 @@ class TurretServos:
         *,
         speed_steps_s: int,
         acceleration: int = 50,
+        voltage_max_v: float = 12.6,
         clock=time.monotonic,
     ) -> None:
         if not 50 <= speed_steps_s <= 750:
             raise ValueError("speed must be 50-750 steps/s (the bench-checked range)")
         if not 1 <= acceleration <= 254:
             raise ValueError("acceleration must be 1-254")
+        if not math.isfinite(voltage_max_v) or not 10 <= voltage_max_v <= 12.7:
+            raise ValueError("unsupported reported-voltage cutoff")
         self.bus = bus
         self.pan = pan
         self.tilt = tilt
         self.speed_steps_s = speed_steps_s
         self.acceleration = acceleration
+        self.voltage_range_v = (10.0, voltage_max_v)
         self.clock = clock
         self.enabled = False
 
@@ -200,6 +205,7 @@ class TurretServos:
                 "position": self.bus.read(sid, REG_POSITION, 2),
                 "min_limit": self.bus.read(sid, REG_MIN_LIMIT, 2),
                 "max_limit": self.bus.read(sid, REG_MAX_LIMIT, 2),
+                "torque": self.bus.read(sid, REG_TORQUE),
             }
             report.append(state)
             problems = []
@@ -207,8 +213,10 @@ class TurretServos:
                 problems.append("unexpected mode/resolution/speed units")
             if state["status"] != 0:
                 problems.append(f"status {state['status']}")
-            if not VOLTAGE_RANGE_V[0] <= float(state["voltage_v"]) <= VOLTAGE_RANGE_V[1]:
+            if not self.voltage_range_v[0] <= float(state["voltage_v"]) <= self.voltage_range_v[1]:
                 problems.append(f"voltage {state['voltage_v']} V")
+            if state["torque"] != 0:
+                problems.append("torque already enabled; refusing to take over")
             if int(state["temperature_c"]) >= MAX_TEMPERATURE_C:
                 problems.append(f"temperature {state['temperature_c']} C")
             if (
@@ -234,9 +242,17 @@ class TurretServos:
                 REG_ACCELERATION,
                 [self.acceleration, *u16(position), 0, 0, *u16(self.speed_steps_s)],
             )
-        for axis in self.axes:
-            self.bus.write(axis.servo_id, REG_TORQUE, [1])
         self.enabled = True
+        try:
+            for axis in self.axes:
+                try:
+                    self.bus.write(axis.servo_id, REG_TORQUE, [1])
+                except TimeoutError:
+                    if self.bus.read(axis.servo_id, REG_TORQUE) != 1:
+                        raise
+        except BaseException:
+            self.disable()
+            raise
 
     def command(self, pan_rad: float, tilt_rad: float) -> tuple[int, int]:
         if not self.enabled:
@@ -259,12 +275,11 @@ class TurretServos:
         for axis, item in zip(self.axes, feedback, strict=True):
             if item.status != 0:
                 raise ServoFault(f"servo {axis.servo_id} status {item.status}")
-            if not VOLTAGE_RANGE_V[0] <= item.voltage_v <= VOLTAGE_RANGE_V[1]:
+            if not self.voltage_range_v[0] <= item.voltage_v <= self.voltage_range_v[1]:
                 raise ServoFault(f"servo {axis.servo_id} voltage {item.voltage_v} V")
             if self._temperature(axis.servo_id, item.temperature_c) >= MAX_TEMPERATURE_C:
                 raise ServoFault(f"servo {axis.servo_id} temperature {item.temperature_c} C")
-            margin = 35  # steps (~3 degrees) of overshoot tolerated past the envelope
-            if not axis.min_steps - margin <= item.position <= axis.max_steps + margin:
+            if not axis.min_steps <= item.position <= axis.max_steps:
                 raise ServoFault(f"servo {axis.servo_id} left the checked envelope")
         pan_steps, tilt_steps = feedback[0].position, feedback[1].position
         return JointState(

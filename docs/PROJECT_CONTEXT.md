@@ -8,6 +8,16 @@ a CAD-derived MuJoCo digital twin, then hardware-in-the-loop motion. Treat any
 optical source as a separate, normally-off subsystem. Use an LED or screen
 reticle for all development and calibration.
 
+## Experimental integration — 2026-12-22
+
+On nikil-dev, abhi-dev's trained PPO tracker and simulated firing agent coexist
+with the existing main approach. See [AGENT_INTEGRATION.md](AGENT_INTEGRATION.md)
+for current requirements, results and remaining calibration gates. The user now
+reports the wiring and mounted optical module connected. No physical ports were
+available during this integration; no new actuation was performed. New learned
+runtime optical output is disconnected. The following December 21 snapshot is
+historical and superseded where hardware/CURRENT_STATE.md differs.
+
 ## Current state — updated 2026-12-21
 
 - Mechanical source of truth: `../cad/turret_v8_K1Max/cad/main.scad`.

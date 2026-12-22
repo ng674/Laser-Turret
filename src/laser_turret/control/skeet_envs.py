@@ -4,7 +4,7 @@ Simulation only. Someone tosses an object; Agent 1 (tracker) sends pan/tilt
 velocity commands through the bounded fake plant, and Agent 2 (firing) decides
 when to emit one short simulated light pulse, scored against the true toss.
 Nothing in this module talks to hardware; the live turret (``laser_turret.turret``)
-reuses the same decision logic behind its own hardware safety gate.
+reuses the tracker; firing decisions remain simulation/preview only.
 
 Safety behaviour kept from the repository rules: commands are clamped to the joint
 and rate limits, a stale measurement (older than 150 ms) or a lost track forces

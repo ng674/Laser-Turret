@@ -9,6 +9,7 @@ when to pulse. PID and the fire rule are kept as baselines.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,10 +20,8 @@ from ..control.pid import BoundedPID, ControlMode, DesiredBearing
 from ..control.ppo import ActorCritic, load_policy
 from ..control.skeet_train import ExperimentConfig, load_config
 from ..simulation.skeet import bearing_of
+from .config import FIRINGS, TRACKERS
 from .track import AimFeatures, LiveTargetTrack
-
-TRACKERS = ("ppo", "pid")
-FIRINGS = ("ppo", "rule")
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,6 +42,15 @@ class PolicyBundle:
 
 
 def load_policy_bundle(directory: Path) -> PolicyBundle:
+    manifest_path = directory / "manifest.json"
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text())
+        if manifest.get("schema") != "laser_turret.policy_bundle/v1":
+            raise ValueError("unsupported policy bundle manifest")
+        for name in ("tracker.pt", "firing.pt", "config.toml", "run.json"):
+            actual = hashlib.sha256((directory / name).read_bytes()).hexdigest()
+            if manifest.get("sha256", {}).get(name) != actual:
+                raise ValueError(f"policy bundle checksum mismatch: {name}")
     missing = [
         name
         for name in ("tracker.pt", "firing.pt", "config.toml")
@@ -113,6 +121,8 @@ class LiveTracker:
                 -1.0,
                 1.0,
             )
+            if action.shape != (2,) or not np.isfinite(action).all():
+                raise ValueError("PPO returned a nonfinite or malformed tracking action")
             reach = self.bundle.action_reach_rad
             return pan_rad + float(action[0]) * reach, tilt_rad + float(action[1]) * reach
         assert self.pid is not None

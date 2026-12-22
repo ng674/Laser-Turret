@@ -1,10 +1,11 @@
 # Live turret: camera -> YOLO-World -> tracker PPO -> servos, firing PPO -> fire gate
-# -> Pico light pulse (docs/LIVE_TURRET.md). Modes are chosen on the command line:
-# vision (default, no ports opened), aim-check, motors (no light), fire.
+# -> simulated pulse proposal (docs/LIVE_TURRET.md). Physical optical activation
+# stays in the independent manual bench tools. Default vision opens no ports.
 # Geometry and dynamics below are provisional until measured on the turret.
 
 [camera]
 index = 0
+device_name = "HD Pro Webcam C920" # macOS captures by NAME, not a shifting device index
 width = 1280
 height = 720
 fps = 30.0
@@ -21,7 +22,7 @@ camera_pitch_deg = 0.0
 measured = false
 
 [detection]
-model = "yolov8s-worldv2.pt"
+model = "runs/model_cache/yolov8s-worldv2.pt"
 device = "auto"                  # auto = CUDA, then Apple MPS (M1/M2/M3), then CPU
 image_size = 640
 detection_confidence = 0.05
@@ -58,7 +59,11 @@ pan_sign = 1                     # verify with --mode aim-check, then set signs_
 tilt_sign = 1
 signs_verified = false
 speed_steps_s = 0                # 0 = training rate limit (50 deg/s ~ 569 steps/s)
-acceleration = 50
+acceleration = 30
+voltage_max_v = 12.7             # user's explicit reported-voltage allowance; not a supply fix
+command_timeout_s = 0.30         # independent motor-worker lease
+soft_pan_limit_deg = 10.0        # first experiment; hard bounds remain +/-40 degrees
+soft_tilt_limit_deg = 5.0        # first experiment; hard bounds remain +/-25 degrees
 
 [light]
 pulse_ms = 50                    # Pico firmware caps pulses at 100 ms

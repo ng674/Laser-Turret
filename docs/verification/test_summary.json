@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-22",
+  "branch": "nikil-dev",
+  "source_branch": "origin/abhi-dev",
+  "source_commit": "42181d5",
+  "python": "3.15.0",
+  "checks": [
+    {
+      "command": "make check",
+      "result": "passed",
+      "project_tests": 226,
+      "bench_tests": 62,
+      "pico_tests": 9,
+      "total_tests": 297
+    },
+    {
+      "command": "ruff check changed runtime and test files",
+      "result": "passed"
+    },
+    {
+      "command": ".venv/bin/python scripts/check_simulation_environment.py",
+      "result": "passed"
+    },
+    {
+      "command": "skeet PPO short train/save/reload/evaluate smoke run using config/agent_smoke.toml",
+      "result": "passed",
+      "purpose": "pipeline verification only, not production training"
+    },
+    {
+      "command": "300-episode saved-policy simulation evaluation, seed 30530",
+      "result": "passed; see agent_evaluation.json"
+    },
+    {
+      "command": "YOLO-World real MPS probe and recorded-video whole-runtime replay",
+      "result": "passed; see yolo_macos_probe.json and recorded_pipeline.json"
+    }
+  ],
+  "hardware_tests": {
+    "physical_devices_connected": false,
+    "serial_ports_opened": false,
+    "physical_motion_performed": false,
+    "physical_optical_activation": false,
+    "servo_protocol_emulator": true
+  },
+  "main_preservation": "main_preserved.json",
+  "dependency_versions": "../../requirements/agent-macos-tested.txt"
+}

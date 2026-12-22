@@ -1,0 +1,199 @@
+{
+  "seeds": [
+    30530,
+    30829
+  ],
+  "tracking": {
+    "pid": {
+      "episodes": 300,
+      "hit_rate": 0.0,
+      "miss_rate": 0.0,
+      "no_shot_rate": 1.0,
+      "lost_rate": 0.0,
+      "outcomes": {
+        "hit": 0,
+        "miss": 0,
+        "lost": 0,
+        "landed": 300,
+        "horizon": 0
+      },
+      "median_fire_time_s": null,
+      "median_miss_distance_m": null,
+      "median_true_aim_error_at_fire_deg": null,
+      "tracking_true_error_deg_median": 4.924521559918441,
+      "tracking_true_error_deg_p90": 10.020277294301046,
+      "inside_radius_fraction": 0.015691868758915834,
+      "hold_steps": 0,
+      "limit_contacts": 0
+    },
+    "pid_lead": {
+      "episodes": 300,
+      "hit_rate": 0.0,
+      "miss_rate": 0.0,
+      "no_shot_rate": 1.0,
+      "lost_rate": 0.0,
+      "outcomes": {
+        "hit": 0,
+        "miss": 0,
+        "lost": 0,
+        "landed": 300,
+        "horizon": 0
+      },
+      "median_fire_time_s": null,
+      "median_miss_distance_m": null,
+      "median_true_aim_error_at_fire_deg": null,
+      "tracking_true_error_deg_median": 2.4220111543211926,
+      "tracking_true_error_deg_p90": 9.338591268782167,
+      "inside_radius_fraction": 0.052147725471548584,
+      "hold_steps": 0,
+      "limit_contacts": 0
+    },
+    "ppo": {
+      "episodes": 300,
+      "hit_rate": 0.0,
+      "miss_rate": 0.0,
+      "no_shot_rate": 1.0,
+      "lost_rate": 0.0,
+      "outcomes": {
+        "hit": 0,
+        "miss": 0,
+        "lost": 0,
+        "landed": 300,
+        "horizon": 0
+      },
+      "median_fire_time_s": null,
+      "median_miss_distance_m": null,
+      "median_true_aim_error_at_fire_deg": null,
+      "tracking_true_error_deg_median": 2.701032779287851,
+      "tracking_true_error_deg_p90": 9.631546821451353,
+      "inside_radius_fraction": 0.07972737359327944,
+      "hold_steps": 0,
+      "limit_contacts": 0
+    }
+  },
+  "engagement": {
+    "pid+rule": {
+      "episodes": 300,
+      "hit_rate": 0.32,
+      "miss_rate": 0.04,
+      "no_shot_rate": 0.64,
+      "lost_rate": 0.0,
+      "outcomes": {
+        "hit": 96,
+        "miss": 12,
+        "lost": 0,
+        "landed": 192,
+        "horizon": 0
+      },
+      "median_fire_time_s": 0.2666666666666666,
+      "median_miss_distance_m": 0.02524534729030852,
+      "median_true_aim_error_at_fire_deg": 0.4444860260081507,
+      "tracking_true_error_deg_median": 5.258706710397431,
+      "tracking_true_error_deg_p90": 10.302619110140474,
+      "inside_radius_fraction": 0.019518024297948616,
+      "hold_steps": 0,
+      "limit_contacts": 0
+    },
+    "pid_lead+rule": {
+      "episodes": 300,
+      "hit_rate": 0.31666666666666665,
+      "miss_rate": 0.0033333333333333335,
+      "no_shot_rate": 0.68,
+      "lost_rate": 0.0,
+      "outcomes": {
+        "hit": 95,
+        "miss": 1,
+        "lost": 0,
+        "landed": 204,
+        "horizon": 0
+      },
+      "median_fire_time_s": 0.3333333333333333,
+      "median_miss_distance_m": 0.017697443781842043,
+      "median_true_aim_error_at_fire_deg": 0.44854860297495813,
+      "tracking_true_error_deg_median": 2.8887464937545375,
+      "tracking_true_error_deg_p90": 9.782390708589496,
+      "inside_radius_fraction": 0.018688095683049896,
+      "hold_steps": 0,
+      "limit_contacts": 0
+    },
+    "ppo+rule": {
+      "episodes": 300,
+      "hit_rate": 0.8433333333333334,
+      "miss_rate": 0.04,
+      "no_shot_rate": 0.11666666666666667,
+      "lost_rate": 0.0,
+      "outcomes": {
+        "hit": 253,
+        "miss": 12,
+        "lost": 0,
+        "landed": 35,
+        "horizon": 0
+      },
+      "median_fire_time_s": 0.5333333333333332,
+      "median_miss_distance_m": 0.023956328304232055,
+      "median_true_aim_error_at_fire_deg": 0.5010350186309961,
+      "tracking_true_error_deg_median": 3.5249624988194546,
+      "tracking_true_error_deg_p90": 10.200588909315771,
+      "inside_radius_fraction": 0.05190311418685121,
+      "hold_steps": 0,
+      "limit_contacts": 0
+    },
+    "ppo+ppo": {
+      "episodes": 300,
+      "hit_rate": 0.86,
+      "miss_rate": 0.13666666666666666,
+      "no_shot_rate": 0.0033333333333333335,
+      "lost_rate": 0.0,
+      "outcomes": {
+        "hit": 258,
+        "miss": 41,
+        "lost": 0,
+        "landed": 1,
+        "horizon": 0
+      },
+      "median_fire_time_s": 0.49999999999999994,
+      "median_miss_distance_m": 0.02319372708013051,
+      "median_true_aim_error_at_fire_deg": 0.7092773156984566,
+      "tracking_true_error_deg_median": 4.236831591904696,
+      "tracking_true_error_deg_p90": 10.423952976892673,
+      "inside_radius_fraction": 0.02415566987251174,
+      "hold_steps": 0,
+      "limit_contacts": 0
+    },
+    "pid_lead+ppo": {
+      "episodes": 300,
+      "hit_rate": 0.36666666666666664,
+      "miss_rate": 0.10333333333333333,
+      "no_shot_rate": 0.53,
+      "lost_rate": 0.0,
+      "outcomes": {
+        "hit": 110,
+        "miss": 31,
+        "lost": 0,
+        "landed": 159,
+        "horizon": 0
+      },
+      "median_fire_time_s": 0.3333333333333333,
+      "median_miss_distance_m": 0.02480654556588786,
+      "median_true_aim_error_at_fire_deg": 0.6505129500052529,
+      "tracking_true_error_deg_median": 3.2946000161081885,
+      "tracking_true_error_deg_p90": 9.981187266904325,
+      "inside_radius_fraction": 0.011099691675231244,
+      "hold_steps": 0,
+      "limit_contacts": 0
+    }
+  },
+  "pid_lead_s": 0.2,
+  "rule_consecutive": 1,
+  "verification": {
+    "mode": "SIMULATION",
+    "hardware_opened": false,
+    "seed": 30530,
+    "episodes": 300,
+    "seconds": 5.856018541031517,
+    "torch": "2.16.0",
+    "mps_available": true,
+    "ppo_inference_device": "cpu",
+    "detector_auto_device": "mps"
+  }
+}

@@ -26,3 +26,8 @@ hardware/bench/test_runs/
 hardware/bench/*_trace.jsonl
 hardware/pico_control/backups/
 
+
+hardware/bench/runs/
+hardware/bench/live_camera_servo_*.jsonl
+hardware/bench/wire_clearance_servo_*.jsonl
+hardware/bench/wire_clearance_pico_*.json

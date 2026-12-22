@@ -1,0 +1,7 @@
+{
+  "purpose": "read-only check of the new adapter against connected motors; no enable/goal writes",
+  "pico_opened": false,
+  "ports_present": [],
+  "motor_port_opened": false,
+  "result": "not connected; protocol emulator used instead"
+}

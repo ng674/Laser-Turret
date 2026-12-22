@@ -10,13 +10,16 @@ from typing import Any
 
 from ..yolo_world import AssociationSettings, DetectorSettings
 from .fire_gate import FireGateSettings
-from .policies import FIRINGS, TRACKERS
 from .targets import DEFAULT_DIAMETERS_M
+
+TRACKERS = ("ppo", "pid")
+FIRINGS = ("ppo", "rule")
 
 
 @dataclass(frozen=True, slots=True)
 class CameraSettings:
     index: int = 0
+    device_name: str = "HD Pro Webcam C920"
     width: int = 1280
     height: int = 720
     fps: float = 30.0
@@ -26,6 +29,16 @@ class CameraSettings:
     capture_latency_s: float = 0.03
     """Assumed delay between exposure and the frame reaching the program."""
 
+    def __post_init__(self) -> None:
+        if self.index < 0 or self.width < 1 or self.height < 1:
+            raise ValueError("camera index/dimensions are invalid")
+        if not math.isfinite(self.fps) or self.fps <= 0:
+            raise ValueError("camera fps must be positive and finite")
+        if not math.isfinite(self.capture_latency_s) or self.capture_latency_s < 0:
+            raise ValueError("capture latency must be nonnegative and finite")
+        if not math.isfinite(self.horizontal_fov_deg) or not 0 < self.horizontal_fov_deg < 180:
+            raise ValueError("camera FOV must be finite and between 0 and 180 degrees")
+
 
 @dataclass(frozen=True, slots=True)
 class GeometrySettings:
@@ -33,6 +46,13 @@ class GeometrySettings:
     camera_yaw_deg: float = 0.0
     camera_pitch_deg: float = 0.0
     measured: bool = False
+
+    def __post_init__(self) -> None:
+        if len(self.camera_offset_m) != 3 or not all(
+            math.isfinite(v)
+            for v in (*self.camera_offset_m, self.camera_yaw_deg, self.camera_pitch_deg)
+        ):
+            raise ValueError("camera extrinsics must contain finite coordinates and angles")
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,6 +81,13 @@ class ControlSettings:
     def __post_init__(self) -> None:
         if self.tracker not in TRACKERS or self.firing not in FIRINGS:
             raise ValueError(f"tracker must be one of {TRACKERS} and firing one of {FIRINGS}")
+        if (
+            not all(
+                math.isfinite(v) for v in (self.idle_pan_deg, self.idle_tilt_deg, self.min_loop_hz)
+            )
+            or self.min_loop_hz <= 0
+        ):
+            raise ValueError("control settings must be finite; minimum loop rate must be positive")
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,6 +101,31 @@ class ServoSettings:
     speed_steps_s: int = 0
     """0: use the training rate limit (50 deg/s, about 569 steps/s)."""
     acceleration: int = 50
+    voltage_max_v: float = 12.6
+    """Reported-voltage cutoff; the supplied local hardware profile explicitly uses 12.7."""
+    command_timeout_s: float = 0.30
+    soft_pan_limit_deg: float = 10.0
+    soft_tilt_limit_deg: float = 5.0
+
+    def __post_init__(self) -> None:
+        if self.pan_sign not in (-1, 1) or self.tilt_sign not in (-1, 1):
+            raise ValueError("servo signs must be +1 or -1")
+        if self.baudrate != 1_000_000 or not 1 <= self.acceleration <= 50:
+            raise ValueError("use the checked 1 Mbps bus and finite acceleration 1..50")
+        if not 0 <= self.speed_steps_s <= 750:
+            raise ValueError("servo speed setting must be 0..750 steps/s")
+        values = (
+            self.voltage_max_v,
+            self.command_timeout_s,
+            self.soft_pan_limit_deg,
+            self.soft_tilt_limit_deg,
+        )
+        if not all(math.isfinite(v) for v in values):
+            raise ValueError("servo limits must be finite")
+        if not 10 <= self.voltage_max_v <= 12.7 or not 0 < self.command_timeout_s <= 0.30:
+            raise ValueError("voltage/lease exceeds the explicitly supported hardware profile")
+        if not 0 < self.soft_pan_limit_deg <= 40 or not 0 < self.soft_tilt_limit_deg <= 25:
+            raise ValueError("soft travel must remain inside the checked envelope")
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,6 +173,18 @@ def _build(cls: type, table: dict[str, Any], name: str) -> Any:
 def load_live_config(path: Path) -> LiveTurretConfig:
     with path.open("rb") as stream:
         data = tomllib.load(stream)
+
+    def finite_tree(value: Any) -> None:
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError("configuration contains a nonfinite number")
+        if isinstance(value, dict):
+            for child in value.values():
+                finite_tree(child)
+        elif isinstance(value, list):
+            for child in value:
+                finite_tree(child)
+
+    finite_tree(data)
     sections = {
         "camera",
         "geometry",

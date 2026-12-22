@@ -81,7 +81,12 @@ class LiveTargetTrack:
     def stale(self, now_s: float) -> bool:
         """No measurement received for longer than the stale limit (150 ms)."""
 
-        return now_s - self.last_received_s > self.episode.stale_after_s
+        return (
+            not math.isfinite(now_s)
+            or now_s < self.last_received_s
+            or now_s < self.last_measurement_s
+            or now_s - self.last_measurement_s > self.episode.stale_after_s
+        )
 
     def observe(
         self,
@@ -96,6 +101,19 @@ class LiveTargetTrack:
         """
 
         alpha = self.world.sensor.confidence_smoothing
+        received = capture_time_s if received_s is None else received_s
+        if (
+            not all(math.isfinite(v) for v in (capture_time_s, received))
+            or capture_time_s > received
+            or capture_time_s <= self.last_measurement_s
+        ):
+            raise ValueError("target timestamps must advance and capture cannot be in the future")
+        if point_m is not None and (
+            not np.isfinite(point_m).all()
+            or covariance is None
+            or not np.isfinite(covariance).all()
+        ):
+            raise ValueError("target observation must be finite")
         self.confidence = (1.0 - alpha) * self.confidence + alpha * float(point_m is not None)
         self.frames += 1
         if point_m is None or covariance is None:

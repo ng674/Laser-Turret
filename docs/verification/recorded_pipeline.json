@@ -1,0 +1,32 @@
+{
+  "mode": "VISION_ONLY recorded replay",
+  "hardware_opened": false,
+  "cases": [
+    {
+      "targets": "bottle:0.07",
+      "frames": 117,
+      "detected_frames": 15,
+      "active_reference_frames": 0,
+      "hold_reasons": {
+        "no visible target; holding position and searching": 109,
+        "loop 8 Hz below 15 Hz": 1,
+        "acquiring": 5,
+        "confirming recovered target": 2
+      },
+      "physical_pulses": 0
+    },
+    {
+      "targets": "cell phone:0.07",
+      "frames": 116,
+      "detected_frames": 116,
+      "active_reference_frames": 97,
+      "hold_reasons": {
+        "acquiring": 4,
+        "loop 8 Hz below 15 Hz": 1,
+        "confirming recovered target": 14
+      },
+      "physical_pulses": 0
+    }
+  ],
+  "limitations": "A software integration exercise using existing footage; no independent annotations or physical aiming accuracy measurement."
+}

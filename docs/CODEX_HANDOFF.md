@@ -1,3 +1,8 @@
+> Historical abhi-dev handoff. The integrated nikil-dev state and current rules
+> are in [AGENT_INTEGRATION.md](AGENT_INTEGRATION.md), [LIVE_TURRET.md](LIVE_TURRET.md)
+> and [hardware/CURRENT_STATE.md](../hardware/CURRENT_STATE.md). Legacy physical
+> fire-mode instructions below are superseded: the new runtime has no optical output.
+
 # Codex handoff: abhi-dev working tree, 2026-12-22
 
 - **Branch:** `abhi-dev`, at `ade12f9`, identical to `main`.

@@ -17,6 +17,17 @@ simulation.
 
 ![V8 turret assembly preview](cad/turret_v8_K1Max/reference/V5_assembly.png)
 
+## Agent experiment on nikil-dev — 2026-12-22
+
+The abhi-dev PPO solution is merged into this experimental branch alongside the
+existing Q-learning/PID and physical bench tools. Main is preserved. Read
+[the integration assessment](docs/AGENT_INTEGRATION.md) for requirements coverage,
+measured results, limitations and the remaining physical calibration gates.
+[Live preview instructions](docs/LIVE_TURRET.md) and
+[simulation training instructions](docs/SKEET_PPO.md) describe the new entrypoint.
+The learned firing decisions stay in simulation/preview; physical optical control
+remains separate. The user has now mounted and connected the optical module.
+
 ## Current integration handoff — 2026-12-21
 
 Start new software work from `main`. The preserved local webcam/simulation
@@ -28,7 +39,8 @@ working C920 stream through the common simulated-controller interface. Read
 
 Standalone servo and Pico bench work has progressed beyond the original
 procurement notes. It does not enable physical actuation from the vision pipeline.
-Manual-switch soldering remains in another chat and the laser is still boxed.
+That December 21 handoff is historical; current hardware status is in
+`hardware/CURRENT_STATE.md`.
 
 ## Goals
 

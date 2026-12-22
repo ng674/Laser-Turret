@@ -40,6 +40,20 @@ class PPOConfig:
     seed: int = 530
 
     def __post_init__(self) -> None:
+        values = (
+            self.gamma,
+            self.gae_lambda,
+            self.clip_range,
+            self.learning_rate,
+            self.entropy_coef,
+            self.value_coef,
+            self.max_grad_norm,
+            self.initial_log_std,
+        )
+        if not all(math.isfinite(v) for v in values):
+            raise ValueError("PPO parameters must be finite")
+        if not self.hidden_sizes or any(not isinstance(v, int) or v < 1 for v in self.hidden_sizes):
+            raise ValueError("hidden layer sizes must be positive integers")
         if self.total_steps < 1 or self.rollout_steps < 1 or self.epochs < 1:
             raise ValueError("total_steps, rollout_steps, and epochs must be positive")
         if not 1 <= self.minibatch_size <= self.rollout_steps:
@@ -343,6 +357,13 @@ def save_policy(path: Path, model: ActorCritic, metadata: dict[str, Any] | None 
 
 def load_policy(path: Path) -> tuple[ActorCritic, dict[str, Any]]:
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    if (
+        not isinstance(checkpoint, dict)
+        or not {"spec", "state_dict", "metadata"} <= checkpoint.keys()
+    ):
+        raise ValueError("unrecognized PPO checkpoint schema")
+    if not all(torch.isfinite(value).all() for value in checkpoint["state_dict"].values()):
+        raise ValueError("checkpoint contains nonfinite weights")
     spec = checkpoint["spec"]
     model = ActorCritic(
         spec["observation_size"],

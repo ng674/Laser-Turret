@@ -1,18 +1,8 @@
-"""Live turret: camera -> YOLO-World -> Agent 1 (tracker PPO) -> servos,
-Agent 2 (firing PPO) -> fire gate -> Pico light pulse.
+"""Experimental PPO/PID tracking, with a motor-only supervised hardware adapter.
 
-Modes (``--mode``):
-
-- ``vision`` (default): camera and detector only. A simulated turret follows the
-  target and "would pulse" markers are drawn. No serial port is opened.
-- ``aim-check``: small slow moves (+5 degrees pan, then tilt) to verify signs.
-- ``motors``: the real servos track; the light source is never opened.
-- ``fire``: servos track and the firing agent may pulse the light. Needs
-  ``--pico-port``, ``--enable-light``, ``signs_verified = true``, and the operator
-  pressing ``f`` in the window to enable firing (press again to disable).
-
-What to track is typed by the operator (``--targets "apple, tennis ball"`` or at
-the prompt), and can be changed live by pressing ``t`` in the window.
+Vision mode is the default and opens no serial ports. Learned firing decisions
+are preview/simulation markers only. Physical modes never open the Pico.
+Motors require measured calibration, verified signs and the operator's m key.
 """
 
 from __future__ import annotations
@@ -37,14 +27,14 @@ from ..tracking.single_target import BoundingBox
 from ..yolo_world import Detection, SingleObjectAssociator
 from .config import LiveTurretConfig, load_live_config
 from .fire_gate import FireGate
-from .geometry import AxisMapping, CameraGeometry, CameraMount, load_axis_mappings
+from .geometry import CameraGeometry, CameraMount, load_axis_mappings
 from .light import LightFault
 from .policies import LiveFiring, LiveTracker, PolicyBundle, load_policy_bundle
-from .servo_bus import JointState, ServoFault
+from .servo_bus import JointState
 from .targets import VETO_CLASSES, TargetClass, detector_classes, format_targets, parse_targets
 from .track import AimFeatures, LiveTargetTrack
 
-MODES = ("vision", "aim-check", "motors", "fire")
+MODES = ("vision", "aim-check", "motors")
 DEFAULT_CONFIG = Path("config/live_turret.toml")
 
 
@@ -237,6 +227,8 @@ class TurretRuntime:
         self._previous_joints: JointState | None = None
         self._joint_rate = (0.0, 0.0)
         self._last_step_s: float | None = None
+        self._previous_frame_id: int | None = None
+        self._valid_track_frames = 0
         self._loop_hz: float | None = None
         self.last_image: Any | None = None
         self.last_detections: list[Detection] = []
@@ -256,14 +248,7 @@ class TurretRuntime:
         self.log({"event": "targets", "targets": format_targets(self.targets)})
 
     def toggle_fire(self) -> None:
-        if self.mode != "fire":
-            self.message = "firing exists only in --mode fire"
-            return
-        self.fire_enabled = not self.fire_enabled
-        if not self.fire_enabled:
-            self.light.off()
-        self.message = "FIRE ENABLED" if self.fire_enabled else "fire disabled"
-        self.log({"event": "fire_enabled", "value": self.fire_enabled})
+        self.message = "Learned optical decisions are simulation/preview only; Pico is disconnected"
 
     def handle_key(self, key: int) -> None:
         """Keys from the OpenCV window (``-1`` means none)."""
@@ -297,6 +282,9 @@ class TurretRuntime:
         elif key == ord("h"):
             self.manual_hold = not self.manual_hold
             self.message = "HOLD" if self.manual_hold else "hold released"
+        elif key == ord("m") and self.mode == "motors":
+            self.joints.enable()
+            self.message = "Motor enable requested; optical output stays disconnected"
 
     # ----- one frame -------------------------------------------------------------------
     def _end_track(self, reason: str) -> None:
@@ -320,10 +308,12 @@ class TurretRuntime:
     def _update_track(
         self, detections: list[Detection], capture_s: float, received_s: float
     ) -> None:
+        self._matched_this_frame = False
         if self.track is not None:
             label = self.track.target.prompt
             match = self.associator.update([d for d in detections if d.label == label])
             if match is not None:
+                self._matched_this_frame = True
                 located = self.geometry.locate(match.box, self.track.target.diameter_m)
                 self.track.observe(located.point_m, located.covariance, capture_s, received_s)
                 self.track_box = match.box
@@ -353,6 +343,7 @@ class TurretRuntime:
                     capture_time_s=capture_s,
                     received_s=received_s,
                 )
+                self._matched_this_frame = True
                 self.associator.start(best.box)
                 self.track_box = best.box
                 self.track_count += 1
@@ -384,23 +375,40 @@ class TurretRuntime:
 
     def step(self) -> StepRecord | None:
         packet = self.camera.read()
-        now = self.clock()
-        if self._last_step_s is not None and now > self._last_step_s:
-            rate = 1.0 / (now - self._last_step_s)
-            self._loop_hz = rate if self._loop_hz is None else 0.8 * self._loop_hz + 0.2 * rate
-        self._last_step_s = now
-        joints = self._read_joints()
         if packet is None:
+            self._valid_track_frames = 0
+            if getattr(self.camera, "exhausted", False):
+                self.running = False
             self.camera_failures += 1
-            self.joints.command(joints.pan_rad, joints.tilt_rad)
+            joints = self._read_joints()
+            if hasattr(self.joints, "hold"):
+                self.joints.hold()
+            else:
+                self.joints.command(joints.pan_rad, joints.tilt_rad)
             if self.camera_failures > 30:
                 raise RuntimeError("camera stopped delivering frames")
             return None
         self.camera_failures = 0
+        if self._previous_frame_id is not None and packet.frame_id <= self._previous_frame_id:
+            raise ValueError("camera frame ids did not advance")
+        self._previous_frame_id = packet.frame_id
         self.last_image = packet.image
         received_s = packet.received_monotonic_s
         capture_s = received_s - self.config.camera.capture_latency_s
         detections = self.detector.detect(packet.image)
+        # Freshness and joint feedback must be evaluated AFTER potentially slow inference.
+        now = self.clock()
+        joints = self._read_joints()
+        if (
+            not math.isfinite(received_s)
+            or received_s > now
+            or (self._last_step_s is not None and now <= self._last_step_s)
+        ):
+            raise ValueError("invalid camera/decision timestamp")
+        if self._last_step_s is not None:
+            rate = 1.0 / (now - self._last_step_s)
+            self._loop_hz = rate if self._loop_hz is None else 0.8 * self._loop_hz + 0.2 * rate
+        self._last_step_s = now
         veto_floor = self.config.detection.veto_min_confidence
         vetoes = [d.box for d in detections if d.label in VETO_CLASSES and d.score >= veto_floor]
         if self.face_boxes is not None:
@@ -408,6 +416,7 @@ class TurretRuntime:
         targets = [d for d in detections if self._target_for(d.label) is not None]
         self.last_detections, self.last_vetoes = targets, vetoes
         self._update_track(targets, capture_s, received_s)
+        self._valid_track_frames = self._valid_track_frames + 1 if self._matched_this_frame else 0
 
         held: str | None = None
         command: tuple[float, float] | None = None
@@ -415,13 +424,19 @@ class TurretRuntime:
         (pan_min, pan_max), (tilt_min, tilt_max) = self.joints.limits
         if self.manual_hold:
             held = "operator hold"
+        elif self.mode == "motors" and not self.joints.enabled:
+            held = "motors disabled; press m to enable"
         elif self._loop_hz is not None and self._loop_hz < self.config.control.min_loop_hz:
             held = f"loop {self._loop_hz:.0f} Hz below {self.config.control.min_loop_hz:.0f} Hz"
         if self.track is not None:
             features = self.track.features(now, joints.pan_rad, joints.tilt_rad)
             if held is None and features.acquiring:
                 held = "acquiring"
-            elif held is None and (self.track.stale(now) or self.track.lost):
+            elif held is None and self._valid_track_frames < 3:
+                held = "confirming recovered target"
+            elif held is None and (
+                self.track.stale(now) or self.track.lost or not self._matched_this_frame
+            ):
                 held = "stale or lost track"
             if held is None:
                 target = self.tracker.target(
@@ -432,21 +447,20 @@ class TurretRuntime:
                     _clamp(target[1], tilt_min, tilt_max),
                 )
         elif held is None:
-            idle = self.config.idle_aim_rad
-            command = (_clamp(idle[0], pan_min, pan_max), _clamp(idle[1], tilt_min, tilt_max))
+            held = "no visible target; holding position and searching"
         if command is None:
             command_out = (joints.pan_rad, joints.tilt_rad)  # HOLD: stay where we are
         else:
             command_out = command
-        self.joints.command(*command_out)
+        if held is not None and hasattr(self.joints, "hold"):
+            self.joints.hold()
+        elif hasattr(self.joints, "command_observed"):
+            self.joints.command_observed(*command_out, capture_s)
+        else:
+            self.joints.command(*command_out)
         self.last_features = features
 
-        # Light: heartbeat first (a stalled loop lets the Pico time out and disarm).
-        if self.mode == "fire":
-            if self.fire_enabled and not self.light.armed:
-                self.light.arm()
-            if self.light.armed:
-                self.light.heartbeat()
+        # Learned firing is a simulated proposal/overlay only. No Pico is opened.
         wants = False
         reasons: list[str] = []
         pulsed = would_pulse = False
@@ -455,7 +469,7 @@ class TurretRuntime:
             wants = self.firing.wants_to_fire(self.track, features)
             range_m = float(np.linalg.norm(features.aim_point_m))
             beam_px = self.geometry.project_beam(joints.pan_rad, joints.tilt_rad, range_m)
-            dry = self.mode != "fire"
+            dry = True
             reasons = self.gate.reasons(
                 now_s=now,
                 operator_enabled=self.fire_enabled or dry,
@@ -471,11 +485,7 @@ class TurretRuntime:
                 track_pulses=self.track.pulses,
             )
             if wants and not reasons:
-                if dry:
-                    would_pulse = True
-                else:
-                    self.light.pulse()
-                    pulsed = True
+                would_pulse = True
                 self.gate.record_pulse(now)
                 self.track.pulses += 1
                 self.log(
@@ -558,12 +568,12 @@ def draw_overlay(cv2: Any, image: Any, runtime: TurretRuntime) -> Any:
         cv2.drawMarker(canvas, (x, y), (0, 255, 255), cv2.MARKER_CROSS, 18, 2)
     record = runtime.last_record
     rate = "" if record is None or record.loop_hz is None else f"{record.loop_hz:.0f} Hz"
-    fire_state = "ENABLED" if runtime.fire_enabled else "off"
-    light_state = "ARMED" if runtime.light.armed else "safe"
     lines = [
         f"mode {runtime.mode}  targets: {format_targets(runtime.targets)}",
-        f"fire {fire_state}  light {light_state}  {rate}",
+        f"Agent experiment | optical hardware disconnected | {rate}",
     ]
+    if not runtime.config.geometry.measured:
+        lines.append("PROVISIONAL GEOMETRY: preview estimates, not calibrated physical aiming")
     if record is not None:
         if record.aim_error_deg is not None:
             lines.append(f"aim error {record.aim_error_deg:.2f} deg  {record.held or 'tracking'}")
@@ -575,7 +585,7 @@ def draw_overlay(cv2: Any, image: Any, runtime: TurretRuntime) -> Any:
         lines.append(f"track> {runtime.typing}_")
     if runtime.message:
         lines.append(runtime.message)
-    lines.append("keys: t=targets  f=fire on/off  h=hold  q=quit")
+    lines.append("keys: t=targets  m=enable motors (motor mode)  h=hold  q=quit")
     for row, text in enumerate(lines):
         cv2.putText(
             canvas, text, (10, 24 + 22 * row), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2
@@ -625,8 +635,18 @@ def build_geometry(config: LiveTurretConfig) -> CameraGeometry:
     )
 
 
-def open_camera(config: LiveTurretConfig) -> Camera:
+def open_camera(config: LiveTurretConfig, source_video: Path | None = None) -> Camera:
     camera = config.camera
+    if source_video is not None or (sys.platform == "darwin" and camera.device_name):
+        from ..detection.named_source import LatestFrameSource
+
+        return LatestFrameSource(
+            width=camera.width,
+            height=camera.height,
+            fps=camera.fps,
+            video=source_video,
+            camera_name=camera.device_name if source_video is None else None,
+        )
     if sys.platform == "darwin":
         from ..detection.frame_source import OpenCVCameraSource
 
@@ -724,20 +744,39 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tracker", choices=("ppo", "pid"), help="default from the config: ppo")
     parser.add_argument("--firing", choices=("ppo", "rule"), help="default from the config: ppo")
     parser.add_argument("--servo-port", help="bus servo adapter, e.g. /dev/cu.usbmodem5B901515461")
-    parser.add_argument("--pico-port", help="Pico light switch, e.g. /dev/cu.usbmodem1101")
+    parser.add_argument("--pico-port", help="unsupported: physical optical output is disconnected")
     parser.add_argument(
         "--enable-light",
         action="store_true",
-        help="required with --mode fire: allow the Pico light output",
+        help="unsupported: learned optical decisions are simulation/preview only",
     )
     parser.add_argument("--camera", type=int, help="camera index (default from the config)")
+    parser.add_argument("--source-video", type=Path, help="paced recorded input; vision mode only")
     parser.add_argument("--no-window", action="store_true", help="no preview window (vision only)")
     parser.add_argument("--max-frames", type=int, help="stop after this many frames")
     parser.add_argument("--list-ports", action="store_true", help="list USB serial ports and exit")
     return parser
 
 
+def validate_hardware_ready(config: LiveTurretConfig, mode: str) -> None:
+    """Fail before opening a device; provisional geometry is preview-only."""
+    if mode == "motors":
+        if not config.geometry.measured or not config.servos.signs_verified:
+            raise ValueError("motor tracking requires measured extrinsics and verified servo signs")
+        if not config.camera.intrinsics:
+            raise ValueError("motor tracking requires an accepted measured intrinsics file")
+        intrinsics = CameraIntrinsics.from_json(
+            Path(config.camera.intrinsics), require_measured=True
+        )
+        if (intrinsics.width_px, intrinsics.height_px) != (
+            config.camera.width,
+            config.camera.height,
+        ):
+            raise ValueError("calibration resolution does not match actual requested capture")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    from contextlib import ExitStack
     from dataclasses import replace
 
     from .serial_port import SerialPort, list_candidate_ports
@@ -747,79 +786,69 @@ def main(argv: Sequence[str] | None = None) -> int:
         ports = list_candidate_ports()
         print("\n".join(ports) if ports else "no USB serial ports found")
         return 0
+    if args.enable_light or args.pico_port:
+        raise SystemExit("Agent runtime never opens the Pico; use the separate manual pulse tools")
     config = load_live_config(args.config)
     if args.camera is not None:
-        config = replace(config, camera=replace(config.camera, index=args.camera))
+        config = replace(config, camera=replace(config.camera, index=args.camera, device_name=""))
     mode = args.mode
-    if mode in ("aim-check", "motors", "fire") and not args.servo_port:
-        raise SystemExit(f"--mode {mode} needs --servo-port (see --list-ports)")
-    if mode == "fire":
-        if not args.pico_port or not args.enable_light:
-            raise SystemExit("--mode fire needs --pico-port and --enable-light")
-        if not config.servos.signs_verified:
-            raise SystemExit("--mode fire needs signs_verified = true (run --mode aim-check first)")
-        if args.no_window:
-            raise SystemExit("--mode fire needs the window: firing is enabled with the f key")
-
-    pan_sign, tilt_sign = config.servos.pan_sign, config.servos.tilt_sign
-    pan_axis: AxisMapping
-    tilt_axis: AxisMapping
+    if args.source_video and mode != "vision":
+        raise SystemExit("recorded replay cannot drive physical hardware")
+    if mode != "vision" and not args.servo_port:
+        raise SystemExit(f"--mode {mode} needs an explicit --servo-port")
+    if mode != "vision" and args.no_window:
+        raise SystemExit("physical modes require the operator window")
+    validate_hardware_ready(config, mode)
     pan_axis, tilt_axis = load_axis_mappings(
-        Path(config.servos.roles), pan_sign=pan_sign, tilt_sign=tilt_sign
+        Path(config.servos.roles),
+        pan_sign=config.servos.pan_sign,
+        tilt_sign=config.servos.tilt_sign,
     )
-    bundle = load_policy_bundle(args.policy_dir or Path(config.control.policy_dir))
-    episode = bundle.experiment.episode
-    speed = config.servos.speed_steps_s or pan_axis.speed_steps_s(episode.max_rate_rad_s)
-    idle = config.idle_aim_rad
 
-    servos = None
-    if mode != "vision":
+    if mode == "aim-check":
         from .servo_bus import ServoBus, TurretServos
 
-        servo_port = SerialPort(args.servo_port, config.servos.baudrate)
-        servos = TurretServos(
-            ServoBus(servo_port),
-            pan_axis,
-            tilt_axis,
-            speed_steps_s=speed,
-            acceleration=config.servos.acceleration,
-        )
-        print(json.dumps({"servo_preflight": servos.preflight()}))
-        if not config.servos.signs_verified:
-            print("WARNING: servo signs are not verified; run --mode aim-check first.")
-        servos.enable()
-        if mode == "aim-check":
-            try:
-                run_aim_check(servos, idle)
-            finally:
-                servos.disable()
-            return 0
+        # Explicit, small manual direction check. No detector or light source.
+        with ExitStack() as resources:
+            port = SerialPort(args.servo_port, config.servos.baudrate)
+            resources.callback(port.close)
+            servos = TurretServos(
+                ServoBus(port),
+                pan_axis,
+                tilt_axis,
+                speed_steps_s=100,
+                acceleration=5,
+                voltage_max_v=config.servos.voltage_max_v,
+            )
+            print(json.dumps({"servo_preflight": servos.preflight()}))
+            resources.callback(servos.disable)
+            servos.enable()
+            run_aim_check(servos, (0.0, 0.0))
+        return 0
 
+    # All slow/possibly failing setup happens BEFORE any real motor port opens.
+    import torch
+
+    torch.set_num_threads(1)
     targets = (
         parse_targets(args.targets, diameters=config.diameter_table)
         if args.targets
         else prompt_for_targets(config.default_targets, config.diameter_table)
     )
+    bundle = load_policy_bundle(args.policy_dir or Path(config.control.policy_dir))
+    geometry = build_geometry(config)
     if not config.geometry.measured:
-        print("NOTE: camera-to-turret geometry is provisional; expect parallax aiming error.")
-
+        print("PREVIEW ONLY: camera geometry/range assumptions are provisional.")
     from ..yolo_world import UltralyticsYoloWorld
 
-    print("loading YOLO-World ...", flush=True)
+    print("loading YOLO-World (no hardware opened) ...", flush=True)
     detector = UltralyticsYoloWorld(config.detection.detector)
+    detector.set_classes(detector_classes(targets))
     print(f"detector on {detector.device}")
-    light: Light = NoLight()
-    if mode == "fire":
-        from .light import PicoLight
-
-        light = PicoLight(SerialPort(args.pico_port, 115200), pulse_ms=config.light.pulse_ms)
-        print(json.dumps({"pico": light.connect()}))
-    joints: Joints = (
-        ServoJoints(servos)
-        if servos is not None
-        else SimulatedJoints(bundle, (pan_axis.limits_rad, tilt_axis.limits_rad), time.monotonic)
+    speed = config.servos.speed_steps_s or pan_axis.speed_steps_s(
+        bundle.experiment.episode.max_rate_rad_s
     )
-    stamp = datetime.now().astimezone().strftime("%Y-%m-%dT%H-%M-%S")
+    stamp = datetime.now().astimezone().strftime("%Y-%m-%dT%H-%M-%S-%f")
     output = Path(config.output_root) / f"{stamp}_{mode}"
     output.mkdir(parents=True, exist_ok=False)
     (output / "session.json").write_text(
@@ -836,6 +865,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "geometry_measured": config.geometry.measured,
                 "signs_verified": config.servos.signs_verified,
                 "servo_speed_steps_s": speed,
+                "physical_optical_output": "disconnected",
+                "voltage_max_v": config.servos.voltage_max_v,
             },
             indent=2,
             default=str,
@@ -843,51 +874,66 @@ def main(argv: Sequence[str] | None = None) -> int:
         + "\n",
         encoding="utf-8",
     )
-    events = (output / "events.jsonl").open("a", encoding="utf-8")
-
-    def log(record: dict[str, Any]) -> None:
-        events.write(json.dumps(record, default=str) + "\n")
-
-    camera = open_camera(config)
-    runtime = TurretRuntime(
-        config=config,
-        mode=mode,
-        targets=targets,
-        camera=camera,
-        detector=detector,
-        joints=joints,
-        light=light,
-        bundle=bundle,
-        geometry=build_geometry(config),
-        tracker_kind=args.tracker or config.control.tracker,
-        firing_kind=args.firing or config.control.firing,
-        log=log,
-        face_boxes=face_cascade(config),
-    )
     cv2 = None
-    if not args.no_window:
-        import cv2
-    frames = 0
-    print("running: t = change targets, f = fire on/off (fire mode), h = hold, q = quit")
-    try:
-        while runtime.running:
-            runtime.step()
-            frames += 1
+    with ExitStack() as resources:
+        events = resources.enter_context((output / "events.jsonl").open("a", encoding="utf-8"))
+
+        def log(record: dict[str, Any]) -> None:
+            events.write(json.dumps(record, default=str, allow_nan=False) + "\n")
+            events.flush()
+
+        camera = open_camera(config, args.source_video)
+        resources.callback(camera.close)
+        faces = face_cascade(config)
+        from .motion import SupervisedJoints, soft_limits
+
+        joints = (
+            SupervisedJoints(args.servo_port, config.servos, pan_axis, tilt_axis, speed, log=log)
+            if mode == "motors"
+            else SimulatedJoints(
+                bundle, soft_limits(pan_axis, tilt_axis, config.servos), time.monotonic
+            )
+        )
+        resources.callback(joints.close)
+        runtime = TurretRuntime(
+            config=config,
+            mode=mode,
+            targets=targets,
+            camera=camera,
+            detector=detector,
+            joints=joints,
+            light=NoLight(),
+            bundle=bundle,
+            geometry=geometry,
+            tracker_kind=args.tracker or config.control.tracker,
+            firing_kind=args.firing or config.control.firing,
+            log=log,
+            face_boxes=faces,
+        )
+        if not args.no_window:
+            import cv2
+        print("t = targets, m = enable motors, h = hold, q = quit; optical output disconnected")
+        frames = 0
+        try:
+            while runtime.running:
+                runtime.step()
+                frames += 1
+                if cv2 is not None and runtime.last_image is not None:
+                    cv2.imshow(
+                        "laser turret - agent experiment",
+                        draw_overlay(cv2, runtime.last_image, runtime),
+                    )
+                    runtime.handle_key(cv2.waitKey(1))
+                if args.max_frames is not None and frames >= args.max_frames:
+                    break
+        except Exception as error:  # noqa: BLE001 -- ExitStack shuts down motors on every failure
+            print(f"STOPPED: {error}")
+            log({"event": "fault", "error": str(error)})
+            return 2
+        finally:
+            runtime.light.off()
             if cv2 is not None:
-                if runtime.last_image is not None:
-                    cv2.imshow("laser turret", draw_overlay(cv2, runtime.last_image, runtime))
-                runtime.handle_key(cv2.waitKey(1))
-            if args.max_frames is not None and frames >= args.max_frames:
-                break
-    except (ServoFault, LightFault) as error:
-        print(f"STOPPED: {error}")
-        log({"event": "fault", "error": str(error)})
-        return 2
-    finally:
-        runtime.shutdown()
-        events.close()
-        if cv2 is not None:
-            cv2.destroyAllWindows()
+                cv2.destroyAllWindows()
     print(f"log: {output}")
     return 0
 
