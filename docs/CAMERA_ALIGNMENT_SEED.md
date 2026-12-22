@@ -41,6 +41,6 @@ precise general 3D pointing from the drawing. No physical calibration flag was
 set solely from these photos or the CAD.
 
 The next acceptance is actual camera/beam angular alignment at the demo range
-and an observed pointing check. The plastic apple's diameter is still needed for
-box-size-based depth. No optical source or motor was activated for this review.
+and an observed pointing check. The user reports an approximate plastic-apple
+body width of 75 mm; the profile now uses 0.075 m for box-size-based depth. No optical source or motor was activated for this review.
 See `docs/verification/camera_alignment_seed.json` for provenance and coordinates.

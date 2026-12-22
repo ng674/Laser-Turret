@@ -41,7 +41,7 @@ max_missed_frames = 6
 default = "apple"                # used when --targets is not given and you just press Enter
 
 [targets.diameters_m]            # physical size -> range from box size; add your objects
-apple = 0.08
+apple = 0.075                   # user measured approximate body width: 7 cm + 5 mm
 "tennis ball" = 0.067
 
 [control]

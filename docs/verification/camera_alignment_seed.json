@@ -69,10 +69,15 @@
   "not_measured": [
     "actual lens optical centre position and pose",
     "webcam yaw/pitch/roll",
-    "laser boresight and actual emission-line offset",
-    "apple diameter"
+    "laser boresight and actual emission-line offset"
   ],
   "geometry_measured": false,
   "boresight_verified": false,
-  "hardware_opened": false
+  "hardware_opened": false,
+  "apple_body_width": {
+    "value_m": 0.075,
+    "source": "user: about 7 cm and 5 mm",
+    "approximate": true,
+    "shape_assumption": "box-size range still approximates the apple with a characteristic diameter"
+  }
 }

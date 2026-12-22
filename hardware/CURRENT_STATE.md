@@ -101,7 +101,8 @@ This is CAD-derived initialization supported by photo layout, not accepted camer
 extrinsics. Yaw/pitch remain provisional, geometry.measured=false and boresight
 unverified. No physical devices were opened during this review. See
 [CAMERA_ALIGNMENT_SEED.md](../docs/CAMERA_ALIGNMENT_SEED.md). Actual angular/beam
-alignment and apple diameter are still needed.
+alignment is still needed. User subsequently reported the apple body width as
+about 7 cm plus 5 mm; the profile now uses 0.075 m as its approximate diameter.
 
 ## Remaining camera-to-system work
 
