@@ -85,3 +85,15 @@ are visible LED observations, not independent output-voltage measurements.
 No laser test was performed; E17 remains boxed. See powered_led_check.json.
 
 Source: [MicroPython watchdog documentation](https://docs.micropython.org/en/latest/library/machine.WDT.html).
+
+
+## E15 manual cutoff assembly update
+
+E15 rocker leads were soldered and heat-shrink insulated, then connected through
+two separate E8 WAGO connectors into the E16-positive-to-E1-VIN path. User
+confirmed the manual E15 ON/OFF test with Pico USB disconnected, then confirmed
+E1 LED pulses stopped immediately and stayed OFF when E15 was switched OFF
+during an ongoing 40-pulse Pico test. Each pulse was capped at 100 ms and the
+Pico ended OFF/disarmed. See manual_cutoff_pulse_test.json. This is a functional
+LED check, not independent voltage measurement or full safety qualification.
+E17 remains boxed/disconnected; final mounting and strain relief are pending.

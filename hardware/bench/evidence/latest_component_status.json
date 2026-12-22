@@ -1,0 +1,48 @@
+{
+  "pico": [
+    {
+      "max_pulse_ms": 100,
+      "ok": true,
+      "gp0": 0,
+      "reason": "host_off",
+      "heartbeat_ms": 250,
+      "armed": false,
+      "version": "pico-cutoff-1"
+    },
+    {
+      "max_pulse_ms": 100,
+      "ok": true,
+      "gp0": 0,
+      "reason": "host_off",
+      "heartbeat_ms": 250,
+      "armed": false,
+      "version": "pico-cutoff-1"
+    }
+  ],
+  "servos": {
+    "2": {
+      "torque": 0,
+      "voltage_range": [
+        12.6,
+        12.7
+      ],
+      "position": 1854,
+      "temperature": 28,
+      "status_values": [
+        0
+      ]
+    },
+    "1": {
+      "torque": 0,
+      "voltage_range": [
+        12.5,
+        12.5
+      ],
+      "position": 1700,
+      "temperature": 29,
+      "status_values": [
+        0
+      ]
+    }
+  }
+}

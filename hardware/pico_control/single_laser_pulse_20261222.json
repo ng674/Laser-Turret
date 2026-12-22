@@ -1,0 +1,87 @@
+{
+  "time_utc": "2026-12-22T05:49:01.423915+00:00",
+  "purpose": "User-requested single stationary 50 ms laser pulse; no servo commands",
+  "events": [
+    {
+      "elapsed_s": 0.1106,
+      "command": "OFF",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 0.1139,
+      "command": "ARM",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "armed_off",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 0.117,
+      "command": "HB",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "armed_off",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 0.1229,
+      "command": "PULSE 50",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 1,
+        "reason": "pulse",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 0.2203,
+      "command": "STATUS",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "pulse_complete",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 0.2237,
+      "command": "OFF",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    }
+  ],
+  "pulse_accepted": true,
+  "automatic_off_confirmed": true,
+  "final_off_disarmed": true
+}

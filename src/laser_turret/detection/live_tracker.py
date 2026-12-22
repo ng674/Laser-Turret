@@ -6,6 +6,7 @@ from collections import deque
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from datetime import datetime
+from math import isfinite
 from pathlib import Path
 from time import monotonic
 from typing import Any
@@ -63,11 +64,17 @@ def _tracking_frame(cv2: Any, image: Any, scale: float) -> Any:
 def _bbox_visible_fraction(frame: Any, bbox: Sequence[float]) -> float:
     frame_height, frame_width = frame.shape[:2]
     x, y, width, height = (float(value) for value in bbox)
-    if width <= 0.0 or height <= 0.0:
+    if not all(isfinite(v) for v in (x, y, width, height)) or width <= 0.0 or height <= 0.0:
         return 0.0
     visible_width = max(0.0, min(x + width, frame_width) - max(x, 0.0))
     visible_height = max(0.0, min(y + height, frame_height) - max(y, 0.0))
     return visible_width * visible_height / (width * height)
+
+
+def _bbox_trackable(frame: Any, bbox: Sequence[float], minimum_visible_fraction: float) -> bool:
+    if not 0.0 < minimum_visible_fraction <= 1.0:
+        raise ValueError("minimum visible fraction must be in (0, 1]")
+    return _bbox_visible_fraction(frame, bbox) >= minimum_visible_fraction
 
 
 def _draw_text(cv2: Any, image: Any, text: str, row: int, color: tuple[int, int, int]) -> None:
@@ -249,6 +256,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=1,
         help="refresh preview every N captured frames; tracking and recording still use every frame",
     )
+    parser.add_argument(
+        "--min-visible-fraction",
+        type=float,
+        default=0.90,
+        help="fraction of the tracked box that must remain inside the image",
+    )
     parser.add_argument("--reacquire-threshold", type=float, default=0.88)
     parser.add_argument("--foreground-reacquire-threshold", type=float, default=0.70)
     parser.add_argument("--reacquire-confirmations", type=int, default=15)
@@ -287,6 +300,9 @@ def run(
     if args.appearance_every < 1:
         raise ValueError("--appearance-every must be positive")
 
+    if not 0.0 < args.min_visible_fraction <= 1.0:
+        raise ValueError("--min-visible-fraction must be in (0, 1]")
+
     rate_monitor = CaptureRateMonitor()
     safety_gate = PersonFaceSafetyGate(cv2)
     safety_blocked_last_frame = False
@@ -323,6 +339,9 @@ def run(
             args.camera,
             args.label,
         )
+        recorder.write_event(
+            "visibility_policy", minimum_visible_fraction=args.min_visible_fraction
+        )
         packet = first
         while packet is not None:
             rate_monitor.add(packet.timestamp_s)
@@ -332,7 +351,7 @@ def run(
                 working_frame = _tracking_frame(cv2, packet.image, args.tracking_scale)
                 ok, raw_bbox = tracker.update(working_frame)
                 visible_fraction = _bbox_visible_fraction(working_frame, raw_bbox) if ok else 0.0
-                if ok and visible_fraction >= 0.90:
+                if ok and _bbox_trackable(working_frame, raw_bbox, args.min_visible_fraction):
                     appearance_match = None
                     if reacquirer is not None and packet.frame_id % args.appearance_every == 0:
                         appearance_match = reacquirer.score_bbox(working_frame, raw_bbox)
@@ -358,7 +377,11 @@ def run(
                         if appearance_match is None:
                             appearance_match = reacquirer.score_bbox(working_frame, raw_bbox)
                         # Avoid learning obvious background drift into the rolling reference set.
-                        if appearance_match is not None and appearance_match.score >= 0.55:
+                        if (
+                            visible_fraction >= 0.90
+                            and appearance_match is not None
+                            and appearance_match.score >= 0.55
+                        ):
                             reacquirer.update_reference(working_frame, raw_bbox)
                     status = f"TRACKING: {args.label}"
                 else:
@@ -367,7 +390,8 @@ def run(
                             "tracker_invalid",
                             frame_id=packet.frame_id,
                             timestamp_s=packet.timestamp_s,
-                            reason="bbox_less_than_90_percent_visible",
+                            reason="bbox_below_visibility_threshold",
+                            minimum_visible_fraction=args.min_visible_fraction,
                             visible_fraction=visible_fraction,
                             working_bbox=[float(value) for value in raw_bbox],
                         )

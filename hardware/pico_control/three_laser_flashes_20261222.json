@@ -1,0 +1,229 @@
+{
+  "time_utc": "2026-12-22T05:49:52.299995+00:00",
+  "purpose": "User-requested three stationary 100 ms flashes, about one second apart",
+  "events": [
+    {
+      "elapsed_s": 0.1141,
+      "command": "OFF",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 1.6231,
+      "command": "ARM",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "armed_off",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 1.6264,
+      "command": "HB",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "armed_off",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 1.6333,
+      "command": "PULSE 100",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 1,
+        "reason": "pulse",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 1.7818,
+      "command": "STATUS",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "pulse_complete",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 1.7856,
+      "command": "OFF",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 2.6278,
+      "command": "ARM",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "armed_off",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 2.6309,
+      "command": "HB",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "armed_off",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 2.6373,
+      "command": "PULSE 100",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 1,
+        "reason": "pulse",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 2.7864,
+      "command": "STATUS",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "pulse_complete",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 2.7899,
+      "command": "OFF",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 3.6326,
+      "command": "ARM",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "armed_off",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 3.6356,
+      "command": "HB",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "armed_off",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 3.6419,
+      "command": "PULSE 100",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 1,
+        "reason": "pulse",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 3.7917,
+      "command": "STATUS",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "pulse_complete",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 3.7951,
+      "command": "OFF",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "elapsed_s": 3.7985,
+      "command": "OFF",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    }
+  ],
+  "completed_flashes": 3,
+  "final_off_disarmed": true
+}

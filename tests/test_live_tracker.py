@@ -1,10 +1,12 @@
 import unittest
 
 from laser_turret.detection.live_tracker import (
+    _bbox_trackable,
     _bbox_visible_fraction,
     _full_resolution_bbox,
     _record_sample,
     _tracker_bbox,
+    build_parser,
 )
 from laser_turret.tracking.single_target import BoundingBox, SingleTargetEstimator
 
@@ -25,6 +27,27 @@ class TrackerCoordinateScalingTests(unittest.TestCase):
         self.assertEqual(
             _full_resolution_bbox(preview_selection, 0.5),
             BoundingBox(200.0, 100.0, 160.0, 240.0),
+        )
+
+    def test_partial_edge_policy_accepts_observed_failure_and_rejects_invisible_boxes(self) -> None:
+        class Frame:
+            shape = (360, 640, 3)
+
+        frame = Frame()
+        observed = (449, -22, 92, 168)
+        self.assertFalse(_bbox_trackable(frame, observed, 0.90))
+        self.assertTrue(_bbox_trackable(frame, observed, 0.40))
+        self.assertTrue(_bbox_trackable(frame, (-60, 50, 100, 100), 0.40))
+        self.assertFalse(_bbox_trackable(frame, (-70, 50, 100, 100), 0.40))
+        self.assertFalse(_bbox_trackable(frame, (700, 20, 100, 100), 0.40))
+        self.assertFalse(_bbox_trackable(frame, (float("nan"), 0, 100, 100), 0.40))
+        with self.assertRaises(ValueError):
+            _bbox_trackable(frame, observed, 0)
+
+    def test_visibility_policy_keeps_existing_default_and_accepts_opt_in(self) -> None:
+        self.assertEqual(build_parser().parse_args([]).min_visible_fraction, 0.90)
+        self.assertEqual(
+            build_parser().parse_args(["--min-visible-fraction", ".4"]).min_visible_fraction, 0.4
         )
 
     def test_visible_fraction_detects_edge_drift(self) -> None:
