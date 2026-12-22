@@ -50,7 +50,7 @@
 \begin{abstract}
 We built a two-axis system that detects an apple, aims a low-power laser toward it, and decides when the target is stable enough for activation. The final physical demonstration combines pretrained YOLO-World detection, calibrated geometry, feedback-enabled servos, and a deterministic WAIT/FIRE decision tree learned through supervised imitation. Independent software and microcontroller checks retain authority over its FIRE proposals. Across 300 held-out synthetic handheld episodes, the tree matched its teacher on all 83,581 decisions and preserved 512 estimated starts and 313 estimated full two-second completions. These are imitation results, not physical hit rates. A two-depth pointing fit achieved $0.0724^\circ$ training RMS residual, with held-out residuals of $0.0354^\circ$ and $0.0858^\circ$. Subsequent checks placed spots on apples at two positions, and a learned-mode confirmation completed an approximately two-second activation. PPO was evaluated separately in moving-target simulation. The principal result is an interpretable perception-to-action agent for a supervised move--hold--activate task; reliable tossed-object interception is not established.
 \end{abstract}
-\noindent\textbf{Code and evidence:} \repo\\
+\noindent\textbf{GitHub repository:} \repo\\
 \textbf{Reported snapshot:} \href{https://github.com/ng674/Laser-Turret/tree/f0613508011404fa1e21c994b8ae06da044795fd}{commit \texttt{f061350}}; pushed to \texttt{main} and \texttt{nikil-dev} on December 22, 2026.
 
 \section{Introduction and Problem Formulation}
@@ -398,7 +398,7 @@ The tree preserved its teacher's behavior in 300 held-out synthetic episodes; ca
 
 \appendix
 \section{Reproduction Guide and Evidence Map}
-The source repository is linked on the first page and in Reference~\cite{repository}. The report's Overleaf package includes vector figures, unaltered selected camera frames, and the numeric evaluation files used for its plots. The report itself requires no shell escape, custom fonts, or bibliography service: select \texttt{main.tex} and compile with pdfLaTeX.
+The complete codebase is available at \repo. Use the \texttt{main} branch for the published project or the immutable experiment snapshot linked on the first page. The report's Overleaf package includes vector figures, unaltered selected camera frames, and the numeric evaluation files used for its plots. The report itself requires no shell escape, custom fonts, or bibliography service: select \texttt{main.tex} and compile with pdfLaTeX.
 
 For the software experiment, follow the repository's environment setup and tested dependency notes, then run:
 \begin{verbatim}
