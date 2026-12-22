@@ -138,6 +138,9 @@ def main():
     parser.add_argument("--continuous-seconds", type=int, choices=(0, 2, 3, 5), default=0)
     parser.add_argument("--repeat-session", action="store_true")
     parser.add_argument("--session-seconds", type=int, choices=range(30, 601), default=300)
+    parser.add_argument(
+        "--ppo-shadow", action="store_true", help="show PPO advice; never ARM or illuminate"
+    )
     args = parser.parse_args()
     if args.sequence_seconds and args.continuous_seconds:
         raise ValueError("choose flashes or continuous manual output, not both")
@@ -157,6 +160,8 @@ def main():
         if args.continuous_seconds
         else "explicit supervised handheld apple aim and bounded pulses",
         "learned_firing": False,
+        "ppo_shadow": args.ppo_shadow,
+        "shadow_eligible_events": 0,
         "sequence_s": args.sequence_seconds,
         "pulse_count": 0,
         "pulse_ms": None if args.continuous_seconds else 100,
@@ -176,12 +181,24 @@ def main():
         output = output.with_name("manual_apple_continuous_" + str(time.time_ns()))
     if args.sequence_seconds:
         output = output.with_name("manual_apple_sequence_" + str(time.time_ns()))
+    if args.ppo_shadow:
+        output = output.with_name("ppo_firing_shadow_" + str(time.time_ns()))
     output.mkdir(exist_ok=True)
     try:
         with ExitStack() as resources:
             writer = ThreadPoolExecutor(max_workers=1)
             resources.callback(writer.shutdown)
             pending_writes = []
+            advisor = None
+            if args.ppo_shadow:
+                from laser_turret.turret.firing_advisor import PPOFiringAdvisor
+
+                advisor = PPOFiringAdvisor(Path("models/skeet_ppo"))
+                report["firing_policy_sha256"] = advisor.policy_sha256
+                report["uncertainty_source"] = (
+                    "geometric measurement covariance, not simulator Kalman prediction"
+                )
+            advice_log = resources.enter_context((output / "firing_advice.jsonl").open("w"))
             port = SerialPort(args.pico_port, 115200)
             resources.callback(port.close)
             light = PicoLight(port, pulse_ms=100)
@@ -225,7 +242,7 @@ def main():
                 within_test_window(
                     began, sequence_started, time.monotonic(), args.sequence_seconds, session_s
                 )
-                and report["pulse_count"] < 10
+                and report["pulse_count"] + report["shadow_eligible_events"] < 10
             ):
                 state = joints.read()
                 packet = initial_calibration_frame(camera, timeout_s=0.1)
@@ -260,6 +277,8 @@ def main():
                             waiting_for_move = False
                             settled_at = None
                             stability.clear()
+                            if advisor is not None:
+                                advisor.reset()
                         else:
                             joints.hold()
                             cv2.putText(
@@ -295,7 +314,7 @@ def main():
                         status = (
                             f"Aiming | error {math.degrees(error):.2f} deg | hold object steady"
                         )
-                        if (not args.repeat_session or stable_cluster) and eligible(
+                        fire_ready = (not args.repeat_session or stable_cluster) and eligible(
                             goal,
                             joints.limits,
                             time.monotonic() - packet.received_monotonic_s,
@@ -303,7 +322,58 @@ def main():
                             settled,
                             minimum_settled_s=report["aligned_interval_s"],
                             max_error_rad=tolerance,
-                        ):
+                        )
+                        if advisor is not None:
+                            advice = advisor.observe(
+                                (goal[0] - state.pan_rad, goal[1] - state.tilt_rad),
+                                detection.score,
+                                now,
+                                math.sqrt(max(0.0, float(np.trace(located.covariance)))),
+                            )
+                            allowed = fire_ready and advice.action == "FIRE"
+                            status = f"PPO: {advice.action} ({advice.probability_fire:.0%}) | laser OFF: SHADOW"
+                            cv2.putText(
+                                image,
+                                status,
+                                (8, packet.image.shape[0] - 30),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.5,
+                                (0, 255, 255),
+                                2,
+                            )
+                            cv2.putText(
+                                image,
+                                f"Independent stability gate: {'READY' if fire_ready else 'BLOCKED'}",
+                                (8, packet.image.shape[0] - 10),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.5,
+                                (0, 255, 255),
+                                2,
+                            )
+                            advice_log.write(
+                                json.dumps(
+                                    {
+                                        "time_s": now,
+                                        "action": advice.action,
+                                        "probability_fire": advice.probability_fire,
+                                        "observation": advice.observation,
+                                        "stability_gate_ready": fire_ready,
+                                        "would_illuminate": allowed,
+                                        "optical_command_sent": False,
+                                    }
+                                )
+                                + "\n"
+                            )
+                            advice_log.flush()
+                            if allowed and args.repeat_session:
+                                report["shadow_eligible_events"] += 1
+                                waiting_for_move = True
+                                last_shot_goal = stability.centre()
+                                stability.clear()
+                                settled_at = None
+                                advisor.reset()
+                                print("PPO FIRE + gate READY (shadow only, laser OFF)", flush=True)
+                        if advisor is None and fire_ready:
                             joints.hold()
                             cv2.imwrite(str(output / "before.png"), packet.image)
                             if args.continuous_seconds:
@@ -456,6 +526,8 @@ def main():
                         joints.hold()
                         settled_at = None
                         stability.clear()
+                        if advisor is not None:
+                            advisor.reset()
                         status = "Apple OUTSIDE cyan test travel; laser OFF"
                     box = detection.box
                     cv2.rectangle(
@@ -469,6 +541,8 @@ def main():
                     joints.hold()
                     settled_at = None
                     stability.clear()
+                    if advisor is not None:
+                        advisor.reset()
                 report["last_status"] = status
                 cv2.putText(
                     image, status, (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 2
@@ -482,7 +556,9 @@ def main():
             report["sequence_elapsed_s"] = (
                 None if sequence_started is None else time.monotonic() - sequence_started
             )
-            if not report["pulsed"]:
+            if args.ppo_shadow:
+                report["physical_optical_output"] = "OFF throughout; no ARM/PULSE/MANUAL_ON"
+            if not report["pulsed"] and not args.ppo_shadow:
                 report.setdefault("stop", "no stable reachable apple within 15 seconds")
             light.off()
             report["final_pico"] = light._exchange("STATUS")
