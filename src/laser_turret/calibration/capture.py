@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import time
 from collections.abc import Sequence
 from datetime import datetime
@@ -31,6 +32,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-rms-error", type=float, default=0.75)
     parser.add_argument("--output-root", type=Path, default=Path("runs/calibration"))
     parser.add_argument("--output", type=Path, help="accepted calibration JSON path")
+    parser.add_argument(
+        "--resume-session", type=Path, help="reuse views from a matching earlier session"
+    )
     return parser
 
 
@@ -55,6 +59,41 @@ def initial_calibration_frame(source, *, timeout_s=10.0, clock=time.monotonic, s
         if clock() >= deadline:
             raise RuntimeError("camera did not deliver an initial calibration frame")
         sleep(0.02)
+
+
+def load_resume_views(args, frames_directory: Path, cv2):
+    previous = args.resume_session
+    metadata = json.loads((previous / "session.json").read_text())
+    expected = {
+        "camera_name": args.camera_name,
+        "camera_index": args.camera if not args.camera_name else None,
+        "requested_size": [args.width, args.height],
+        "actual_size": [args.width, args.height],
+        "pattern": [args.columns, args.rows],
+        "square_size_mm": args.square_mm,
+    }
+    if any(metadata.get(key) != value for key, value in expected.items()):
+        raise ValueError("resume session camera, resolution or checkerboard does not match")
+    points, frames = [], []
+    for name in metadata["accepted_frames"]:
+        if not isinstance(name, str) or Path(name).name != name or not name.endswith(".png"):
+            raise ValueError("invalid resume frame name")
+        original = previous / "frames" / name
+        image = cv2.imread(str(original))
+        if image is None or image.shape[:2] != (args.height, args.width):
+            raise ValueError(f"invalid resume image: {name}")
+        found, corners = cv2.findChessboardCornersSB(
+            cv2.cvtColor(image, cv2.COLOR_BGR2GRAY),
+            (args.columns, args.rows),
+            flags=cv2.CALIB_CB_EXHAUSTIVE | cv2.CALIB_CB_ACCURACY,
+        )
+        if not found:
+            raise ValueError(f"checkerboard no longer detectable in resume image: {name}")
+        destination = frames_directory / f"view_{len(points):03d}.png"
+        shutil.copyfile(original, destination)
+        points.append(corners.copy())
+        frames.append(destination)
+    return points, frames
 
 
 def _draw_text(cv2: Any, image: Any, text: str, row: int, color: tuple[int, int, int]) -> None:
@@ -96,6 +135,9 @@ def run(args: argparse.Namespace) -> int:
     detected_points = []
     accepted_frames = []
     pattern = (args.columns, args.rows)
+    if args.resume_session is not None:
+        detected_points, accepted_frames = load_resume_views(args, frames_directory, cv2)
+        print(f"resumed {len(detected_points)} prior views", flush=True)
     source = open_calibration_camera(args)
     reported_mode = getattr(source, "reported_mode", None)
     source_metadata = (
@@ -130,6 +172,20 @@ def run(args: argparse.Namespace) -> int:
                 (0, 220, 0) if found else (0, 0, 255),
             )
             _draw_text(cv2, display, "C/Space capture | U undo | Q calibrate", 1, (255, 255, 255))
+            if detected_points:
+                centres = [points.reshape(-1, 2).mean(axis=0) for points in detected_points]
+                xs, ys = [float(c[0]) for c in centres], [float(c[1]) for c in centres]
+                x_span, y_span = (
+                    (max(xs) - min(xs)) / frame_size[0],
+                    (max(ys) - min(ys)) / frame_size[1],
+                )
+                _draw_text(
+                    cv2,
+                    display,
+                    f"coverage X {x_span:.0%}/35%  Y {y_span:.0%}/25%",
+                    2,
+                    (0, 255, 255),
+                )
             cv2.imshow(WINDOW_NAME, display)
             key = cv2.waitKey(1) & 0xFF
             if key in (ord("q"), 27):
@@ -160,6 +216,7 @@ def run(args: argparse.Namespace) -> int:
         "pattern": [args.columns, args.rows],
         "square_size_mm": args.square_mm,
         "accepted_frames": [path.name for path in accepted_frames],
+        "resumed_from": str(args.resume_session) if args.resume_session is not None else None,
     }
     (session / "session.json").write_text(
         json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8"

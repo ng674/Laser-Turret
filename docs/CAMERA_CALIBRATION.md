@@ -80,3 +80,10 @@ side. Pass that measured value with `--square-mm`; do not assume a screen
 reproduces the PDF's nominal 20 mm squares. Avoid reflections, bending, or
 changing the pattern size between views. Keep the C920 fixed while varying the
 board position, distance and angle. The same quality gates still apply.
+
+If a session fails only a coverage/diversity check, preserve its useful views:
+pass `--resume-session runs/calibration/YOUR_SESSION` with the same named camera,
+resolution, board dimensions and measured square size. The tool verifies those
+settings, re-detects the stored corners and copies the frames into a new session.
+Add the missing poses and press Q; the full unchanged quality gates run again.
+The display shows captured-centre coverage versus the required X/Y spans.
