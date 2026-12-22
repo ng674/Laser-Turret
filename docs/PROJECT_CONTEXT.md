@@ -8,7 +8,7 @@ a CAD-derived MuJoCo digital twin, then hardware-in-the-loop motion. Treat any
 optical source as a separate, normally-off subsystem. Use an LED or screen
 reticle for all development and calibration.
 
-## Current state
+## Current state — updated 2026-12-21
 
 - Mechanical source of truth: `../cad/turret_v8_K1Max/cad/main.scad`.
 - Nominal printed assembly: 14 pieces in two K1 Max print batches.
@@ -16,10 +16,23 @@ reticle for all development and calibration.
   assume camera pixels map directly to joint angles.
 - The CAD and servo/horn interfaces are provisional pending physical measurement.
 - Procurement planning recommends a laser-free motion/vision milestone first.
-- No motor firmware, webcam calibration, automatic timeout, or real-world target
-  tracking has yet been demonstrated.
-- Software increment 0 is present: a dependency-free constant-velocity Kalman
-  tracker and nearest-neighbor multi-object association.
+- Live C920 tracking, calibration tools, PID/fake-plant and MuJoCo integration,
+  and the educational tabular Q-learning implementation are now on `main`.
+- The user reports the webcam is running. No accepted measured intrinsics file
+  or camera-to-axis extrinsic calibration is checked in. The provisional-FOV
+  option is for simulation preview only, never physical aiming calibration.
+- Standalone bench tests have exercised two Waveshare ST3215-HS servos. Their
+  IDs, custom homes, checked cable/travel envelope, timing model and offline
+  regression tests are in `hardware/bench/`. These bench successes do not qualify
+  a live camera-to-hardware tracking loop or a maximum rated speed.
+- The original RP2040 Pico runs the installed normally-off switch-control firmware
+  in `hardware/pico_control/`. Its 250 ms heartbeat timeout, 100 ms pulse cap,
+  boot-OFF behavior, user-observed LED pulses and USB-loss/reconnect checks passed.
+- E15 manual-switch wiring/soldering remains in progress in the separate wiring
+  chat. Its solder joints/insulation and installation are not signed off. E17 is
+  still boxed and disconnected; do not activate or integrate it in this task.
+- Current integration and next-agent instructions: `docs/QLEARNING_WEBCAM_HANDOFF.txt`.
+  Current hardware notes supersede old procurement assumptions: `hardware/CURRENT_STATE.md`.
 
 ## Architecture rule
 
@@ -66,4 +79,9 @@ safety gates pass.
   followed by the CAD-derived MuJoCo model.
 - Both implement against `docs/INTERFACES.md` and avoid editing shared contracts
   without coordinating the change first.
+
+`main` is the synchronized starting point as of this update. The new task explicitly
+authorizes camera/controller integration across the original track boundary.
+Use a `codex/` feature branch from current `main` and preserve the wiring chat's
+exclusive ownership of physical assembly and device operations.
 

@@ -1,0 +1,106 @@
+Continue Q-learning training and integrate the working webcam with the common
+tracking/simulation pipeline for this project. The user will continue all wiring
+and soldering in the original hardware chat.
+
+WORKSPACE AND AUTHORIZATION
+- Use /Users/nikilgokul/Laser-Turret, the actual GitHub clone of
+  https://github.com/ng674/Laser-Turret. Do not use the separate prototype Git
+  repository under Documents/ChatGPT/Laser Turret as the software source of truth.
+- Begin from updated main. Inspect git status, preserve any new edits, and create
+  a codex/qlearning-webcam feature branch from main. The main-sync session has
+  already integrated the camera commits/local changes, MuJoCo/PID baseline, and
+  the partner's Q-learning commit ae11fc4. Do not overwrite them or reapply old ZIPs.
+- This request authorizes implementing, testing, and committing the requested
+  software integration across the camera and simulation track boundary. Proceed
+  with useful work without stopping at a plan. Do not reset/rewrite shared history.
+  Publishing further work should follow the user's instructions in this new chat.
+
+READ FIRST
+Read AGENTS.md and its required sources; README.md; docs/PROJECT_CONTEXT.md;
+docs/ARCHITECTURE.md; docs/INTERFACES.md; TRACK_CAMERA.md; TRACK_SIMULATION.md;
+hardware/CURRENT_STATE.md; docs/CAMERA_CALIBRATION.md; and the actual current code.
+Some original track checklists describe historical starting points; the current
+state and existing files take precedence. Run make check to establish a baseline.
+
+CURRENT SOFTWARE
+- Tracking: src/laser_turret/detection/live_tracker.py, frame_source.py,
+  tracking/single_target.py, evaluation/ and calibration/.
+  The current CLI whitelist does not yet include ball; add an explicitly approved
+  ball target with tests if needed for tossed-ball recordings, while retaining
+  person/face rejection and avoiding unrestricted arbitrary labels.
+- Camera -> bearing -> bounded simulated controller:
+  src/laser_turret/integration/vision_sim.py and scripts/run_live_vision_sim.py.
+- PID/fake plant/MuJoCo: control/pid.py, simulation/plant.py,
+  simulation/mujoco_plant.py, simulation/mujoco/turret.xml.
+- Existing Q-learning: control/q_learning.py, tests/test_control_q_learning.py,
+  control/README.md. It has 81 error-only states, 25 position-step actions,
+  Q-learning/SARSA updates, training helpers, and a PID comparison. Continue this
+  implementation; do not claim the table is already a trained, general controller.
+- The existing compare_with_pid helper trains and evaluates on the same bearings.
+  That is a plumbing example, not a held-out generalization result. Greedy/max
+  backup currently restricts to visited actions; audit and document this choice
+  against standard Q-learning before trusting reported learning improvements.
+- The follower currently calls controller.update(...); the Q-agent exposes
+  command(...). Add a tested common adapter/protocol rather than duplicating the
+  vision pipeline or importing vision code into the agent.
+
+PRIORITIES
+1. Reproducible training/evaluation: add a usable CLI, configurable episodes/seeds,
+   epsilon schedule, versioned policy save/load with metadata, resume support, and
+   progress/metrics. Add independent validation/test scenarios and seeds for
+   stationary, moving, reversing, curved/ballistic tossed-ball-like trajectories,
+   noise, delay, temporary occlusion, reacquisition and near-boundary targets.
+   Evaluate frozen policies (no table updates) against PID on the same held-out
+   scenarios. Log tracking error, smoothness/jerk, control effort, latency, losses,
+   HOLD behavior and limit violations. Never report a gain unless measured.
+2. Webcam: user reports the Logitech C920/C920S now works. Identify it rather than
+   assuming index 0; verify backend, actual image dimensions, FPS, frame timestamps
+   and latency. Preserve the existing non-person target selection and loss checks.
+   No accepted measured camera intrinsics are checked in yet. A provisional FOV is
+   allowed only as an explicitly labeled simulation preview. Never treat nominal
+   FOV or image edges as measured joint limits or physical calibration.
+3. Integrate webcam/replay -> timestamped target -> calibrated bearing -> selectable
+   PID or frozen Q policy -> fake/MuJoCo plant through the same interface. Add a
+   clear preview/reticle, requested vs simulated pose, latency and loss/hold state.
+   Keep live webcam access in the frame-source layer. Support recorded replay and
+   headless tests so progress does not depend on camera UI or hardware readiness.
+4. Handle fixed-camera offset and camera-to-axis extrinsics explicitly, including
+   boresight/direction and depth/parallax assumptions. Mark unknown measurements;
+   do not silently use CAD guesses as calibration. The current MJCF base_camera
+   and camera_optical_center are fixed to the base; preserve this fixed-camera
+   arrangement and test the transforms rather than attaching the webcam to pan.
+5. Audit finite/future/stale timestamps, NaN configuration/rewards, action masks,
+   controller limits, model/checkpoint compatibility and deterministic evaluation.
+   Test missing/invalid/stale targets, dropped frames and policy failures. Use a
+   measured timebase and preserve safe HOLD rather than pursuing stale predictions.
+
+HARDWARE BOUNDARY — READ, DO NOT OPERATE
+- The mechanism is largely assembled and both ST3215-HS servos were bench tested.
+  Current pan ID 2/home 1869/bounds 1414..2324; tilt ID 1/home 1712/bounds 1428..1996.
+  About +/-40 deg pan, +/-25 deg tilt in checked cable routing. Recheck signs and
+  transforms; do not widen these bounds from a policy, camera FOV, or a simulation.
+- E7 is the USB bus-servo adapter; E2 is the 12 V servo supply. E6 Pico controls the
+  separate E1 Pololu switch branch from E3's 5 V supply. It is not the servo driver.
+- Existing empirical bench controller/timing fit and small reports are versioned
+  in hardware/bench/. The installed Pico switch-control source/evidence is in
+  hardware/pico_control/. These remain independent of perception and ML.
+- Pico starts OFF/disarmed, 250 ms heartbeat lease, 100 ms pulse cap; user confirmed
+  E1 LED tests and OFF on USB loss/reconnect. E15 rocker soldering/insulation and
+  manual-cutoff installation are unfinished. E17 laser is still boxed/disconnected.
+- Do not open motor/Pico serial ports, move servos, run motion/firmware installers,
+  send ARM/PULSE, activate any optical source, edit physical home/calibration
+  settings, or ask the user to change wiring while the hardware chat owns it.
+  Keep runtime VISION_ONLY/SIMULATION/HARDWARE_DISABLED. People/faces are excluded
+  targets. Source activation must never become an action/reward of the Q-agent.
+- Physical camera-to-motor tracking requires a later explicit hardware handoff,
+  completed manual stop/assembly, calibrated transforms and bounded motion tests.
+  For now deliver the complete camera-to-simulated-controller path and a documented
+  disabled hardware interface, rather than claiming physical synchronization.
+
+DONE MEANS
+Working train/resume/evaluate commands; recorded held-out metrics with PID
+comparison and honest limitations; reproducible policy artifacts/metadata; working
+camera/replay integration selecting PID or Q-policy; reliable loss/latency logging;
+meaningful regression tests and make check passing. Update README and commands,
+report what was actually run versus what needs user/camera observations, and keep
+large recordings/checkpoints/runs out of Git. Preserve the user's wiring progress.

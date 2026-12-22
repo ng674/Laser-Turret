@@ -1,5 +1,11 @@
 # Parts and integration ledger
 
+**Historical procurement plan:** the table below predates the delivered build.
+For current integration, `CURRENT_STATE.md`, `bench/servo_roles.json`, and
+`pico_control/README.md` take precedence. The actual motors are ST3215-HS bus
+servos using E2's 12 V supply; the separate E3 5 V supply powers the switch branch.
+The Pico is not the bus-servo motion driver. Do not order or wire from this old table.
+
 This ledger consolidates the supplied parts sheet with the repository's dated
 procurement review. It records project context; it is not a checkout-ready bill
 of materials.

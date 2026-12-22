@@ -1,0 +1,188 @@
+{
+  "time_utc": "2026-12-16T19:56:29.459032+00:00",
+  "purpose": "Powered E1 LED verification; E17 remains boxed/disconnected",
+  "pico_protocol_passed": true,
+  "user_visual_confirmation": "passed: E1 LED flashed three times, then stayed off",
+  "commands": [
+    {
+      "command": "OFF",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "command": "ARM",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "armed_off",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "command": "PULSE 100",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 1,
+        "reason": "pulse",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "command": "STATUS",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "pulse_complete",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "command": "OFF",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "command": "ARM",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "armed_off",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "command": "PULSE 100",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 1,
+        "reason": "pulse",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "command": "STATUS",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "pulse_complete",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "command": "OFF",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "command": "ARM",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "armed_off",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "command": "PULSE 100",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 1,
+        "reason": "pulse",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "command": "STATUS",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "pulse_complete",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "command": "OFF",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    },
+    {
+      "command": "OFF",
+      "response": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    }
+  ],
+  "final_status": {
+    "max_pulse_ms": 100,
+    "ok": true,
+    "gp0": 0,
+    "reason": "host_off",
+    "heartbeat_ms": 250,
+    "armed": false,
+    "version": "pico-cutoff-1"
+  },
+  "user_confirmed_usb_power_loss": "E1 LED stayed off with Pico USB unplugged and E3 powered",
+  "user_confirmed_usb_reconnect": "E1 LED stayed off after Pico USB reconnected, E3 powered, E1 physical switch OFF",
+  "confirmation_recorded_utc": "2026-12-16T19:57:33.107228+00:00"
+}

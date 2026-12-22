@@ -1,0 +1,32 @@
+{
+  "pan_id": 2,
+  "tilt_id": 1,
+  "homes": [
+    1869,
+    1712
+  ],
+  "axes": [
+    {
+      "latency_seconds": 0.05016701259523313,
+      "braking_coefficient": 0.0493315929322418,
+      "samples": 110,
+      "fit_rms_degrees": 0.1349142648102408
+    },
+    {
+      "latency_seconds": 0.05138615556790809,
+      "braking_coefficient": 0.051914288367042524,
+      "samples": 175,
+      "fit_rms_degrees": 0.1087815930633538
+    }
+  ],
+  "min_preview": 0.02,
+  "max_preview": 0.25,
+  "training_traces": [
+    "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+    "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+  ],
+  "training_labels": [
+    "cubic50",
+    "ramp20"
+  ]
+}

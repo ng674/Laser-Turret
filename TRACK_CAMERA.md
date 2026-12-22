@@ -5,7 +5,10 @@ timestamped object tracks. It does not own motor control or MuJoCo.
 
 ## Branch and owned paths
 
-Create `feature/camera-tracking` from the latest `nikil-dev`.
+For the current combined webcam/Q-learning task, start a `codex/` feature branch
+from synchronized `main`. See `docs/QLEARNING_WEBCAM_HANDOFF.txt`; the user has
+explicitly authorized software integration across both tracks. Physical wiring
+and device operations remain in the separate hardware chat.
 
 ```text
 src/laser_turret/detection/

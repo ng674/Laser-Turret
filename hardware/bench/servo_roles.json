@@ -1,0 +1,12 @@
+{
+  "pan_id": 2,
+  "tilt_id": 1,
+  "pan_home_position": 1869,
+  "pan_home_speed_steps_per_second": 750,
+  "tilt_home_position": 1712,
+  "tilt_home_speed_steps_per_second": 250,
+  "mechanically_checked_pan_min": 1414,
+  "mechanically_checked_pan_max": 2324,
+  "mechanically_checked_tilt_min": 1428,
+  "mechanically_checked_tilt_max": 1996
+}

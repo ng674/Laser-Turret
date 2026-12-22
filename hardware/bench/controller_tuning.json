@@ -1,0 +1,29 @@
+{
+  "name": "Boundry Test 1 tuned controller",
+  "default_preset": "fast",
+  "axis_ids": [2, 1],
+  "home_targets": [1869, 1712],
+  "controller": {
+    "hz": 50,
+    "synchronized": true,
+    "compact_feedback": true,
+    "absolute_clock": true,
+    "interpolation": "cubic",
+    "adaptive_preview": true
+  },
+  "presets": {
+    "precision": {"pace": 0.8, "multiplier": 1.0, "acceleration": 20},
+    "fast": {"pace": 1.0, "multiplier": 1.5, "acceleration": 20},
+    "fastest_checked": {"pace": 1.0, "multiplier": 2.0, "acceleration": 50},
+    "figure8_checked": {"pace": 1.0, "multiplier": 2.0, "acceleration": 50, "profile": "figure8"}
+  },
+  "notes": [
+    "Presets apply to the current mechanically checked assembly and saved homes.",
+    "Reference peaks: precision about 28/20, fast about 52.5/37.5, fastest_checked about 70/50 degrees/second for pan/tilt.",
+    "Fastest checked is a successful trial, not a proven maximum or guarantee of future reliability.",
+    "The final-command governor can stretch requested timing; use logged governed speeds/durations rather than assuming nominal preset speeds.",
+    "figure8_checked completed with governed reference peaks about 43.5/41.8 degrees/second in two-axis testing; it is not the previous failed 5-second timing.",
+    "Temperature noise can still cause protective rechecks; fault limits remain active.",
+    "Camera/laser optical calibration and live-object tracking are not validated by these tests."
+  ]
+}

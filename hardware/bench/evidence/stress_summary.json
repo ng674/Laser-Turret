@@ -1,0 +1,128 @@
+{
+  "name": "Short-duration build motion stress study",
+  "tests": [
+    {
+      "label": "stress225_repeat1",
+      "passed": true,
+      "profile": "rectangle",
+      "multiplier": 2.25,
+      "planned_peak_speeds": [
+        78.7575453423619,
+        56.26354321367416
+      ],
+      "reference_rms": [
+        0.286,
+        0.323
+      ],
+      "reference_max": [
+        0.527,
+        0.527
+      ],
+      "pauses": 0,
+      "error": null,
+      "final_feedback": [
+        1864,
+        1715
+      ],
+      "trace": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T214449951783Z.jsonl"
+    },
+    {
+      "label": "stress225_repeat2",
+      "passed": true,
+      "profile": "rectangle",
+      "multiplier": 2.25,
+      "planned_peak_speeds": [
+        78.7575453423619,
+        56.26354321367416
+      ],
+      "reference_rms": [
+        0.291,
+        0.325
+      ],
+      "reference_max": [
+        0.615,
+        0.615
+      ],
+      "pauses": 1,
+      "error": null,
+      "final_feedback": [
+        1863,
+        1715
+      ],
+      "trace": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T214502708921Z.jsonl"
+    },
+    {
+      "label": "stress_fig8_175",
+      "passed": true,
+      "profile": "figure8",
+      "multiplier": 1.75,
+      "planned_peak_speeds": [
+        51.54109479958618,
+        49.47774857127051
+      ],
+      "reference_rms": [
+        0.318,
+        0.266
+      ],
+      "reference_max": [
+        1.758,
+        0.703
+      ],
+      "pauses": 1,
+      "error": null,
+      "final_feedback": [
+        1863,
+        1709
+      ],
+      "trace": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T214530261735Z.jsonl"
+    },
+    {
+      "label": "stress_fig8_200",
+      "passed": false,
+      "profile": "figure8",
+      "multiplier": 2.0,
+      "planned_peak_speeds": [
+        58.90362759854696,
+        56.54429515295413
+      ],
+      "reference_rms": [
+        0.287,
+        7.507
+      ],
+      "reference_max": [
+        0.615,
+        17.842
+      ],
+      "pauses": 0,
+      "error": "Axis not following the planned path: {\"target\": [1986, 1599], \"actual\": [2037, 1747], \"elapsed\": 2.223700833041221}",
+      "final_feedback": null,
+      "trace": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T214552880578Z.jsonl"
+    }
+  ],
+  "halted_after_first_failed_case": true,
+  "final_state": {
+    "pan_position": 2021,
+    "tilt_position": 1743,
+    "torque_enabled": [
+      false,
+      false
+    ],
+    "status": [
+      0,
+      0
+    ],
+    "temperature": [
+      37,
+      36
+    ],
+    "at_home": false
+  },
+  "findings": [
+    "Repeated rectangular tracing near 79/56 deg/s reference peaks completed.",
+    "More demanding figure-eight at planned peaks about 59/57 deg/s failed tilt following-error check.",
+    "Tilt remained near its internal ramp target while that target lagged commanded goals; normal status, low reported load and normal temperatures favor a motion-profile limitation, but physical observation is still needed.",
+    "Offline 50 Hz command-model estimate for failed figure-eight: compensated tilt acceleration about 590 deg/s^2 versus nominal finite servo ramp about 435; reference-only preflight misses this extra demand.",
+    "This is not a destructive test, endurance qualification, or a certified structural speed limit."
+  ],
+  "next_step": "User should report any physical catching/wobble. Keep both axes disabled until checked; do not escalate speed or weaken following-error limits. Account for compensated command dynamics before further fast coupled tests."
+}

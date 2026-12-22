@@ -9,7 +9,16 @@ implementation so both branches can merge through the shared interfaces.
 This track does **not** connect to physical motors or activate an optical source.
 Its outputs are simulation code, MJCF/assets, tests, configuration, and telemetry.
 
-## What exists now
+## Current update — 2026-12-21
+
+The original implementation sequence below is historical planning. Fake plant,
+bounded PID, MuJoCo adapter/model, live vision-to-simulation integration and
+tabular Q-learning now exist on synchronized `main`. Begin the next combined
+task from `docs/QLEARNING_WEBCAM_HANDOFF.txt` and `hardware/CURRENT_STATE.md`;
+do not rebuild these layers or revert to old DFRobot/analog-servo assumptions.
+Current software work is explicitly authorized across the original track boundary.
+
+## Original baseline before these implementations
 
 - The repository runs without third-party packages: `make test` and `make demo`.
 - Shared observation contracts live in `src/laser_turret/models.py`.
@@ -43,7 +52,7 @@ The older V5 audit under the CAD reference directory documents unresolved histor
 
 ## Branch and ownership
 
-Create `feature/simulation-model` from the latest `origin/nikil-dev`.
+Create a `codex/` feature branch from the latest `origin/main` for new work.
 
 Owned paths:
 
@@ -100,7 +109,7 @@ system-level installation.
 ```bash
 git clone https://github.com/ng674/Laser-Turret.git
 cd Laser-Turret
-git switch nikil-dev
+git switch main
 git pull --ff-only
 
 make test

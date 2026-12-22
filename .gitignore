@@ -21,3 +21,8 @@ runs/*
 !models/.gitkeep
 !runs/.gitkeep
 
+# Local hardware traces and firmware backups; reviewed small reports are versioned.
+hardware/bench/test_runs/
+hardware/bench/*_trace.jsonl
+hardware/pico_control/backups/
+

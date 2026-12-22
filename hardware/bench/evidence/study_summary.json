@@ -1,0 +1,1477 @@
+{
+  "name": "Boundry Test 1 controller study",
+  "physical_runs": 18,
+  "all_runs_completed": true,
+  "total_trace_samples": 10690,
+  "protective_pauses": 10,
+  "checked_bounds": [
+    [
+      1414,
+      2324
+    ],
+    [
+      1428,
+      1996
+    ]
+  ],
+  "position_replay_violations": [],
+  "software_tests_passed": 28,
+  "baseline": {
+    "name": "Boundry Test 1",
+    "variant": "smooth",
+    "pace": 0.8,
+    "passed": true,
+    "controller": {
+      "label": "baseline20",
+      "hz": 20,
+      "synchronized": false,
+      "compact_feedback": false,
+      "absolute_clock": false,
+      "interpolation": "linear",
+      "acceleration": 10,
+      "lookahead": 0.15,
+      "center": [
+        0,
+        0
+      ],
+      "scale": 1,
+      "multiplier": 1,
+      "profile": "rectangle"
+    },
+    "error": null,
+    "homes": [
+      1869,
+      1712
+    ],
+    "final_feedback": [
+      1864,
+      1716
+    ],
+    "planned_tracing_seconds": 16.182,
+    "total_seconds": 19.836,
+    "trace_samples": 280,
+    "temperature_pauses": 0,
+    "temperature_bursts": 2,
+    "missed_deadlines": 0,
+    "metric_reference": "feedback_timestamp_adjusted",
+    "reference_rms_degrees": [
+      0.829,
+      0.396
+    ],
+    "reference_max_degrees": [
+      2.197,
+      0.967
+    ],
+    "goal_max_degrees": [
+      6.24,
+      3.867
+    ],
+    "interval_median_ms": 59.028,
+    "interval_p95_ms": 61.76,
+    "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T210734771703Z.jsonl"
+  },
+  "tuned_same_speed": {
+    "name": "Boundry Test 1",
+    "variant": "smooth",
+    "pace": 0.8,
+    "passed": true,
+    "controller": {
+      "label": "repeat80",
+      "hz": 50,
+      "synchronized": true,
+      "compact_feedback": true,
+      "absolute_clock": true,
+      "interpolation": "cubic",
+      "acceleration": 20,
+      "lookahead": 0.15,
+      "axis_lookahead": [
+        0.15,
+        0.15
+      ],
+      "adaptive_preview": true,
+      "timing_model": {
+        "pan_id": 2,
+        "tilt_id": 1,
+        "homes": [
+          1869,
+          1712
+        ],
+        "axes": [
+          {
+            "latency_seconds": 0.05016701259523313,
+            "braking_coefficient": 0.0493315929322418,
+            "samples": 110,
+            "fit_rms_degrees": 0.1349142648102408
+          },
+          {
+            "latency_seconds": 0.05138615556790809,
+            "braking_coefficient": 0.051914288367042524,
+            "samples": 175,
+            "fit_rms_degrees": 0.1087815930633538
+          }
+        ],
+        "min_preview": 0.02,
+        "max_preview": 0.25,
+        "training_traces": [
+          "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+          "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+        ],
+        "training_labels": [
+          "cubic50",
+          "ramp20"
+        ]
+      },
+      "reference_dynamics": {
+        "peak_velocity_degrees_per_second": [
+          28.004415418488186,
+          20.006477803438205
+        ],
+        "peak_acceleration_degrees_per_second_squared": [
+          43.66232540299859,
+          33.71120269446947
+        ]
+      },
+      "center": [
+        0,
+        0
+      ],
+      "scale": 1,
+      "multiplier": 1,
+      "profile": "rectangle"
+    },
+    "error": null,
+    "homes": [
+      1869,
+      1712
+    ],
+    "final_feedback": [
+      1867,
+      1715
+    ],
+    "planned_tracing_seconds": 16.182,
+    "total_seconds": 19.111,
+    "trace_samples": 811,
+    "temperature_pauses": 0,
+    "temperature_bursts": 5,
+    "missed_deadlines": 0,
+    "metric_reference": "feedback_timestamp_adjusted",
+    "reference_rms_degrees": [
+      0.371,
+      0.325
+    ],
+    "reference_max_degrees": [
+      0.615,
+      0.615
+    ],
+    "goal_max_degrees": [
+      3.604,
+      2.285
+    ],
+    "interval_median_ms": 19.779,
+    "interval_p95_ms": 26.51,
+    "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T212835471276Z.jsonl"
+  },
+  "fastest_reference": {
+    "name": "Boundry Test 1",
+    "variant": "smooth",
+    "pace": 1.0,
+    "passed": true,
+    "controller": {
+      "label": "fast_200",
+      "hz": 50,
+      "synchronized": true,
+      "compact_feedback": true,
+      "absolute_clock": true,
+      "interpolation": "cubic",
+      "acceleration": 50,
+      "lookahead": 0.15,
+      "axis_lookahead": [
+        0.15,
+        0.15
+      ],
+      "adaptive_preview": true,
+      "timing_model": {
+        "pan_id": 2,
+        "tilt_id": 1,
+        "homes": [
+          1869,
+          1712
+        ],
+        "axes": [
+          {
+            "latency_seconds": 0.05016701259523313,
+            "braking_coefficient": 0.0493315929322418,
+            "samples": 110,
+            "fit_rms_degrees": 0.1349142648102408
+          },
+          {
+            "latency_seconds": 0.05138615556790809,
+            "braking_coefficient": 0.051914288367042524,
+            "samples": 175,
+            "fit_rms_degrees": 0.1087815930633538
+          }
+        ],
+        "min_preview": 0.02,
+        "max_preview": 0.25,
+        "training_traces": [
+          "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+          "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+        ],
+        "training_labels": [
+          "cubic50",
+          "ramp20"
+        ]
+      },
+      "reference_dynamics": {
+        "peak_velocity_degrees_per_second": [
+          70.00613779478444,
+          50.01347370470957
+        ],
+        "peak_acceleration_degrees_per_second_squared": [
+          245.90739600882904,
+          158.1138312865165
+        ]
+      },
+      "center": [
+        0,
+        0
+      ],
+      "scale": 1,
+      "multiplier": 2.0,
+      "profile": "rectangle"
+    },
+    "error": null,
+    "homes": [
+      1869,
+      1712
+    ],
+    "final_feedback": [
+      1864,
+      1715
+    ],
+    "planned_tracing_seconds": 6.473,
+    "total_seconds": 10.157,
+    "trace_samples": 325,
+    "temperature_pauses": 0,
+    "temperature_bursts": 5,
+    "missed_deadlines": 0,
+    "metric_reference": "feedback_timestamp_adjusted",
+    "reference_rms_degrees": [
+      0.36,
+      0.312
+    ],
+    "reference_max_degrees": [
+      0.615,
+      0.527
+    ],
+    "goal_max_degrees": [
+      8.613,
+      4.922
+    ],
+    "interval_median_ms": 19.844,
+    "interval_p95_ms": 26.304,
+    "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T212720853413Z.jsonl"
+  },
+  "results": [
+    {
+      "passed": true,
+      "controller": {
+        "label": "baseline20",
+        "hz": 20,
+        "synchronized": false,
+        "compact_feedback": false,
+        "absolute_clock": false,
+        "interpolation": "linear",
+        "acceleration": 10,
+        "lookahead": 0.15,
+        "center": [
+          0,
+          0
+        ],
+        "scale": 1,
+        "multiplier": 1,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.829,
+        0.396
+      ],
+      "reference_max_degrees": [
+        2.197,
+        0.967
+      ],
+      "temperature_pauses": 0,
+      "trace_samples": 280,
+      "interval_median_ms": 59.028,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T210734771703Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "sync20",
+        "hz": 20,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "linear",
+        "acceleration": 10,
+        "lookahead": 0.15,
+        "center": [
+          0,
+          0
+        ],
+        "scale": 1,
+        "multiplier": 1,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.765,
+        0.364
+      ],
+      "reference_max_degrees": [
+        2.021,
+        0.879
+      ],
+      "temperature_pauses": 0,
+      "trace_samples": 325,
+      "interval_median_ms": 50.011,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T210850259018Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "sync50",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "linear",
+        "acceleration": 10,
+        "lookahead": 0.15,
+        "center": [
+          0,
+          0
+        ],
+        "scale": 1,
+        "multiplier": 1,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.547,
+        0.941
+      ],
+      "reference_max_degrees": [
+        1.406,
+        2.373
+      ],
+      "temperature_pauses": 0,
+      "trace_samples": 811,
+      "interval_median_ms": 19.977,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T210944790419Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "cubic50",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 10,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "center": [
+          0,
+          0
+        ],
+        "scale": 1,
+        "multiplier": 1,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.561,
+        0.292
+      ],
+      "reference_max_degrees": [
+        1.494,
+        0.527
+      ],
+      "temperature_pauses": 0,
+      "trace_samples": 810,
+      "interval_median_ms": 19.895,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "ramp20",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 20,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "center": [
+          0,
+          0
+        ],
+        "scale": 1,
+        "multiplier": 1,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.637,
+        0.536
+      ],
+      "reference_max_degrees": [
+        1.143,
+        1.055
+      ],
+      "temperature_pauses": 0,
+      "trace_samples": 810,
+      "interval_median_ms": 19.839,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "adaptive80",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 20,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "adaptive_preview": true,
+        "timing_model": {
+          "pan_id": 2,
+          "tilt_id": 1,
+          "homes": [
+            1869,
+            1712
+          ],
+          "axes": [
+            {
+              "latency_seconds": 0.05016701259523313,
+              "braking_coefficient": 0.0493315929322418,
+              "samples": 110,
+              "fit_rms_degrees": 0.1349142648102408
+            },
+            {
+              "latency_seconds": 0.05138615556790809,
+              "braking_coefficient": 0.051914288367042524,
+              "samples": 175,
+              "fit_rms_degrees": 0.1087815930633538
+            }
+          ],
+          "min_preview": 0.02,
+          "max_preview": 0.25,
+          "training_traces": [
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+          ],
+          "training_labels": [
+            "cubic50",
+            "ramp20"
+          ]
+        },
+        "reference_dynamics": {
+          "peak_velocity_degrees_per_second": [
+            28.004415418488186,
+            20.006477803438205
+          ],
+          "peak_acceleration_degrees_per_second_squared": [
+            43.66232540299859,
+            33.71120269446947
+          ]
+        },
+        "center": [
+          0,
+          0
+        ],
+        "scale": 1,
+        "multiplier": 1,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.356,
+        0.295
+      ],
+      "reference_max_degrees": [
+        0.615,
+        0.615
+      ],
+      "temperature_pauses": 1,
+      "trace_samples": 810,
+      "interval_median_ms": 19.72,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211657661301Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "adaptive100hz",
+        "hz": 100,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 20,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "adaptive_preview": true,
+        "timing_model": {
+          "pan_id": 2,
+          "tilt_id": 1,
+          "homes": [
+            1869,
+            1712
+          ],
+          "axes": [
+            {
+              "latency_seconds": 0.05016701259523313,
+              "braking_coefficient": 0.0493315929322418,
+              "samples": 110,
+              "fit_rms_degrees": 0.1349142648102408
+            },
+            {
+              "latency_seconds": 0.05138615556790809,
+              "braking_coefficient": 0.051914288367042524,
+              "samples": 175,
+              "fit_rms_degrees": 0.1087815930633538
+            }
+          ],
+          "min_preview": 0.02,
+          "max_preview": 0.25,
+          "training_traces": [
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+          ],
+          "training_labels": [
+            "cubic50",
+            "ramp20"
+          ]
+        },
+        "reference_dynamics": {
+          "peak_velocity_degrees_per_second": [
+            28.004415418488186,
+            20.006477803438205
+          ],
+          "peak_acceleration_degrees_per_second_squared": [
+            43.66232540299859,
+            33.71120269446947
+          ]
+        },
+        "center": [
+          0,
+          0
+        ],
+        "scale": 1,
+        "multiplier": 1,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.354,
+        0.291
+      ],
+      "reference_max_degrees": [
+        0.703,
+        0.527
+      ],
+      "temperature_pauses": 1,
+      "trace_samples": 1721,
+      "interval_median_ms": 9.901,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211829459262Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "offset_left_lower",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 20,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "adaptive_preview": true,
+        "timing_model": {
+          "pan_id": 2,
+          "tilt_id": 1,
+          "homes": [
+            1869,
+            1712
+          ],
+          "axes": [
+            {
+              "latency_seconds": 0.05016701259523313,
+              "braking_coefficient": 0.0493315929322418,
+              "samples": 110,
+              "fit_rms_degrees": 0.1349142648102408
+            },
+            {
+              "latency_seconds": 0.05138615556790809,
+              "braking_coefficient": 0.051914288367042524,
+              "samples": 175,
+              "fit_rms_degrees": 0.1087815930633538
+            }
+          ],
+          "min_preview": 0.02,
+          "max_preview": 0.25,
+          "training_traces": [
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+          ],
+          "training_labels": [
+            "cubic50",
+            "ramp20"
+          ]
+        },
+        "reference_dynamics": {
+          "peak_velocity_degrees_per_second": [
+            28.002455117913623,
+            20.005389481883753
+          ],
+          "peak_acceleration_degrees_per_second_squared": [
+            98.36295840347462,
+            63.245532514795094
+          ]
+        },
+        "center": [
+          -18.0,
+          -10.0
+        ],
+        "scale": 0.4,
+        "multiplier": 1,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.289,
+        0.264
+      ],
+      "reference_max_degrees": [
+        0.703,
+        0.527
+      ],
+      "temperature_pauses": 1,
+      "trace_samples": 376,
+      "interval_median_ms": 19.896,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T212018721388Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "offset_right_upper",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 20,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "adaptive_preview": true,
+        "timing_model": {
+          "pan_id": 2,
+          "tilt_id": 1,
+          "homes": [
+            1869,
+            1712
+          ],
+          "axes": [
+            {
+              "latency_seconds": 0.05016701259523313,
+              "braking_coefficient": 0.0493315929322418,
+              "samples": 110,
+              "fit_rms_degrees": 0.1349142648102408
+            },
+            {
+              "latency_seconds": 0.05138615556790809,
+              "braking_coefficient": 0.051914288367042524,
+              "samples": 175,
+              "fit_rms_degrees": 0.1087815930633538
+            }
+          ],
+          "min_preview": 0.02,
+          "max_preview": 0.25,
+          "training_traces": [
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+          ],
+          "training_labels": [
+            "cubic50",
+            "ramp20"
+          ]
+        },
+        "reference_dynamics": {
+          "peak_velocity_degrees_per_second": [
+            28.002455117913623,
+            20.00538948188393
+          ],
+          "peak_acceleration_degrees_per_second_squared": [
+            98.3629584037235,
+            63.24553251463501
+          ]
+        },
+        "center": [
+          18.0,
+          10.0
+        ],
+        "scale": 0.4,
+        "multiplier": 1,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.357,
+        0.274
+      ],
+      "reference_max_degrees": [
+        0.703,
+        0.615
+      ],
+      "temperature_pauses": 2,
+      "trace_samples": 376,
+      "interval_median_ms": 19.954,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T212041957753Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "fast_100",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 20,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "adaptive_preview": true,
+        "timing_model": {
+          "pan_id": 2,
+          "tilt_id": 1,
+          "homes": [
+            1869,
+            1712
+          ],
+          "axes": [
+            {
+              "latency_seconds": 0.05016701259523313,
+              "braking_coefficient": 0.0493315929322418,
+              "samples": 110,
+              "fit_rms_degrees": 0.1349142648102408
+            },
+            {
+              "latency_seconds": 0.05138615556790809,
+              "braking_coefficient": 0.051914288367042524,
+              "samples": 175,
+              "fit_rms_degrees": 0.1087815930633538
+            }
+          ],
+          "min_preview": 0.02,
+          "max_preview": 0.25,
+          "training_traces": [
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+          ],
+          "training_labels": [
+            "cubic50",
+            "ramp20"
+          ]
+        },
+        "reference_dynamics": {
+          "peak_velocity_degrees_per_second": [
+            35.00535416317055,
+            25.007943747142043
+          ],
+          "peak_acceleration_degrees_per_second_squared": [
+            66.43924847147319,
+            51.152669338737645
+          ]
+        },
+        "center": [
+          0,
+          0
+        ],
+        "scale": 1,
+        "multiplier": 1,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.363,
+        0.293
+      ],
+      "reference_max_degrees": [
+        0.703,
+        0.527
+      ],
+      "temperature_pauses": 2,
+      "trace_samples": 702,
+      "interval_median_ms": 19.878,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T212143247086Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "fast_125",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 20,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "adaptive_preview": true,
+        "timing_model": {
+          "pan_id": 2,
+          "tilt_id": 1,
+          "homes": [
+            1869,
+            1712
+          ],
+          "axes": [
+            {
+              "latency_seconds": 0.05016701259523313,
+              "braking_coefficient": 0.0493315929322418,
+              "samples": 110,
+              "fit_rms_degrees": 0.1349142648102408
+            },
+            {
+              "latency_seconds": 0.05138615556790809,
+              "braking_coefficient": 0.051914288367042524,
+              "samples": 175,
+              "fit_rms_degrees": 0.1087815930633538
+            }
+          ],
+          "min_preview": 0.02,
+          "max_preview": 0.25,
+          "training_traces": [
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+          ],
+          "training_labels": [
+            "cubic50",
+            "ramp20"
+          ]
+        },
+        "reference_dynamics": {
+          "peak_velocity_degrees_per_second": [
+            43.75604458756964,
+            31.259621614549435
+          ],
+          "peak_acceleration_degrees_per_second_squared": [
+            102.03877024664193,
+            74.84432679048712
+          ]
+        },
+        "center": [
+          0,
+          0
+        ],
+        "scale": 1,
+        "multiplier": 1.25,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.355,
+        0.281
+      ],
+      "reference_max_degrees": [
+        0.615,
+        0.527
+      ],
+      "temperature_pauses": 0,
+      "trace_samples": 519,
+      "interval_median_ms": 19.915,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T212218375759Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "fast_150",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 20,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "adaptive_preview": true,
+        "timing_model": {
+          "pan_id": 2,
+          "tilt_id": 1,
+          "homes": [
+            1869,
+            1712
+          ],
+          "axes": [
+            {
+              "latency_seconds": 0.05016701259523313,
+              "braking_coefficient": 0.0493315929322418,
+              "samples": 110,
+              "fit_rms_degrees": 0.1349142648102408
+            },
+            {
+              "latency_seconds": 0.05138615556790809,
+              "braking_coefficient": 0.051914288367042524,
+              "samples": 175,
+              "fit_rms_degrees": 0.1087815930633538
+            }
+          ],
+          "min_preview": 0.02,
+          "max_preview": 0.25,
+          "training_traces": [
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+          ],
+          "training_labels": [
+            "cubic50",
+            "ramp20"
+          ]
+        },
+        "reference_dynamics": {
+          "peak_velocity_degrees_per_second": [
+            52.50694729467816,
+            37.511204000397335
+          ],
+          "peak_acceleration_degrees_per_second_squared": [
+            144.47498431091782,
+            100.95513710777138
+          ]
+        },
+        "center": [
+          0,
+          0
+        ],
+        "scale": 1,
+        "multiplier": 1.5,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.364,
+        0.277
+      ],
+      "reference_max_degrees": [
+        0.615,
+        0.527
+      ],
+      "temperature_pauses": 0,
+      "trace_samples": 433,
+      "interval_median_ms": 19.92,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T212252155789Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "figure8_left",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 20,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "adaptive_preview": true,
+        "timing_model": {
+          "pan_id": 2,
+          "tilt_id": 1,
+          "homes": [
+            1869,
+            1712
+          ],
+          "axes": [
+            {
+              "latency_seconds": 0.05016701259523313,
+              "braking_coefficient": 0.0493315929322418,
+              "samples": 110,
+              "fit_rms_degrees": 0.1349142648102408
+            },
+            {
+              "latency_seconds": 0.05138615556790809,
+              "braking_coefficient": 0.051914288367042524,
+              "samples": 175,
+              "fit_rms_degrees": 0.1087815930633538
+            }
+          ],
+          "min_preview": 0.02,
+          "max_preview": 0.25,
+          "training_traces": [
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+          ],
+          "training_labels": [
+            "cubic50",
+            "ramp20"
+          ]
+        },
+        "reference_dynamics": {
+          "peak_velocity_degrees_per_second": [
+            23.561702252392536,
+            22.618608076769853
+          ],
+          "peak_acceleration_degrees_per_second_squared": [
+            38.91398645059496,
+            80.14649473238933
+          ]
+        },
+        "center": [
+          -10.0,
+          -5.0
+        ],
+        "scale": 0.7,
+        "multiplier": 1,
+        "profile": "figure8"
+      },
+      "reference_rms_degrees": [
+        0.355,
+        0.342
+      ],
+      "reference_max_degrees": [
+        0.703,
+        0.703
+      ],
+      "temperature_pauses": 1,
+      "trace_samples": 493,
+      "interval_median_ms": 19.934,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T212406772998Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "pan_reverse_fast",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 20,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "adaptive_preview": true,
+        "timing_model": {
+          "pan_id": 2,
+          "tilt_id": 1,
+          "homes": [
+            1869,
+            1712
+          ],
+          "axes": [
+            {
+              "latency_seconds": 0.05016701259523313,
+              "braking_coefficient": 0.0493315929322418,
+              "samples": 110,
+              "fit_rms_degrees": 0.1349142648102408
+            },
+            {
+              "latency_seconds": 0.05138615556790809,
+              "braking_coefficient": 0.051914288367042524,
+              "samples": 175,
+              "fit_rms_degrees": 0.1087815930633538
+            }
+          ],
+          "min_preview": 0.02,
+          "max_preview": 0.25,
+          "training_traces": [
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+          ],
+          "training_labels": [
+            "cubic50",
+            "ramp20"
+          ]
+        },
+        "reference_dynamics": {
+          "peak_velocity_degrees_per_second": [
+            55.22264757192299,
+            3.552713678800501e-13
+          ],
+          "peak_acceleration_degrees_per_second_squared": [
+            110.654454425827,
+            1.4210854715202004e-10
+          ]
+        },
+        "center": [
+          0,
+          10.0
+        ],
+        "scale": 1,
+        "multiplier": 1.25,
+        "profile": "pan_sine"
+      },
+      "reference_rms_degrees": [
+        0.298,
+        0.439
+      ],
+      "reference_max_degrees": [
+        0.615,
+        0.439
+      ],
+      "temperature_pauses": 0,
+      "trace_samples": 321,
+      "interval_median_ms": 19.912,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T212430325637Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "figure8_right_fast",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 20,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "adaptive_preview": true,
+        "timing_model": {
+          "pan_id": 2,
+          "tilt_id": 1,
+          "homes": [
+            1869,
+            1712
+          ],
+          "axes": [
+            {
+              "latency_seconds": 0.05016701259523313,
+              "braking_coefficient": 0.0493315929322418,
+              "samples": 110,
+              "fit_rms_degrees": 0.1349142648102408
+            },
+            {
+              "latency_seconds": 0.05138615556790809,
+              "braking_coefficient": 0.051914288367042524,
+              "samples": 175,
+              "fit_rms_degrees": 0.1087815930633538
+            }
+          ],
+          "min_preview": 0.02,
+          "max_preview": 0.25,
+          "training_traces": [
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+          ],
+          "training_labels": [
+            "cubic50",
+            "ramp20"
+          ]
+        },
+        "reference_dynamics": {
+          "peak_velocity_degrees_per_second": [
+            35.34245555306326,
+            33.92756553177057
+          ],
+          "peak_acceleration_degrees_per_second_squared": [
+            67.64539849380002,
+            151.19467711784262
+          ]
+        },
+        "center": [
+          10.0,
+          5.0
+        ],
+        "scale": 0.7,
+        "multiplier": 1.2,
+        "profile": "figure8"
+      },
+      "reference_rms_degrees": [
+        0.328,
+        0.29
+      ],
+      "reference_max_degrees": [
+        0.703,
+        0.615
+      ],
+      "temperature_pauses": 0,
+      "trace_samples": 293,
+      "interval_median_ms": 19.886,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T212513910648Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "fast_175",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 30,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "adaptive_preview": true,
+        "timing_model": {
+          "pan_id": 2,
+          "tilt_id": 1,
+          "homes": [
+            1869,
+            1712
+          ],
+          "axes": [
+            {
+              "latency_seconds": 0.05016701259523313,
+              "braking_coefficient": 0.0493315929322418,
+              "samples": 110,
+              "fit_rms_degrees": 0.1349142648102408
+            },
+            {
+              "latency_seconds": 0.05138615556790809,
+              "braking_coefficient": 0.051914288367042524,
+              "samples": 175,
+              "fit_rms_degrees": 0.1087815930633538
+            }
+          ],
+          "min_preview": 0.02,
+          "max_preview": 0.25,
+          "training_traces": [
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+          ],
+          "training_labels": [
+            "cubic50",
+            "ramp20"
+          ]
+        },
+        "reference_dynamics": {
+          "peak_velocity_degrees_per_second": [
+            61.257487555869,
+            43.762496184715836
+          ],
+          "peak_acceleration_degrees_per_second_squared": [
+            186.09915463191763,
+            129.63975573695393
+          ]
+        },
+        "center": [
+          0,
+          0
+        ],
+        "scale": 1,
+        "multiplier": 1.75,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.374,
+        0.317
+      ],
+      "reference_max_degrees": [
+        0.967,
+        0.703
+      ],
+      "temperature_pauses": 2,
+      "trace_samples": 474,
+      "interval_median_ms": 19.92,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T212653571714Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "fast_200",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 50,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "adaptive_preview": true,
+        "timing_model": {
+          "pan_id": 2,
+          "tilt_id": 1,
+          "homes": [
+            1869,
+            1712
+          ],
+          "axes": [
+            {
+              "latency_seconds": 0.05016701259523313,
+              "braking_coefficient": 0.0493315929322418,
+              "samples": 110,
+              "fit_rms_degrees": 0.1349142648102408
+            },
+            {
+              "latency_seconds": 0.05138615556790809,
+              "braking_coefficient": 0.051914288367042524,
+              "samples": 175,
+              "fit_rms_degrees": 0.1087815930633538
+            }
+          ],
+          "min_preview": 0.02,
+          "max_preview": 0.25,
+          "training_traces": [
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+          ],
+          "training_labels": [
+            "cubic50",
+            "ramp20"
+          ]
+        },
+        "reference_dynamics": {
+          "peak_velocity_degrees_per_second": [
+            70.00613779478444,
+            50.01347370470957
+          ],
+          "peak_acceleration_degrees_per_second_squared": [
+            245.90739600882904,
+            158.1138312865165
+          ]
+        },
+        "center": [
+          0,
+          0
+        ],
+        "scale": 1,
+        "multiplier": 2.0,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.36,
+        0.312
+      ],
+      "reference_max_degrees": [
+        0.615,
+        0.527
+      ],
+      "temperature_pauses": 0,
+      "trace_samples": 325,
+      "interval_median_ms": 19.844,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T212720853413Z.jsonl"
+    },
+    {
+      "passed": true,
+      "controller": {
+        "label": "repeat80",
+        "hz": 50,
+        "synchronized": true,
+        "compact_feedback": true,
+        "absolute_clock": true,
+        "interpolation": "cubic",
+        "acceleration": 20,
+        "lookahead": 0.15,
+        "axis_lookahead": [
+          0.15,
+          0.15
+        ],
+        "adaptive_preview": true,
+        "timing_model": {
+          "pan_id": 2,
+          "tilt_id": 1,
+          "homes": [
+            1869,
+            1712
+          ],
+          "axes": [
+            {
+              "latency_seconds": 0.05016701259523313,
+              "braking_coefficient": 0.0493315929322418,
+              "samples": 110,
+              "fit_rms_degrees": 0.1349142648102408
+            },
+            {
+              "latency_seconds": 0.05138615556790809,
+              "braking_coefficient": 0.051914288367042524,
+              "samples": 175,
+              "fit_rms_degrees": 0.1087815930633538
+            }
+          ],
+          "min_preview": 0.02,
+          "max_preview": 0.25,
+          "training_traces": [
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211157307044Z.jsonl",
+            "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T211043908928Z.jsonl"
+          ],
+          "training_labels": [
+            "cubic50",
+            "ramp20"
+          ]
+        },
+        "reference_dynamics": {
+          "peak_velocity_degrees_per_second": [
+            28.004415418488186,
+            20.006477803438205
+          ],
+          "peak_acceleration_degrees_per_second_squared": [
+            43.66232540299859,
+            33.71120269446947
+          ]
+        },
+        "center": [
+          0,
+          0
+        ],
+        "scale": 1,
+        "multiplier": 1,
+        "profile": "rectangle"
+      },
+      "reference_rms_degrees": [
+        0.371,
+        0.325
+      ],
+      "reference_max_degrees": [
+        0.615,
+        0.615
+      ],
+      "temperature_pauses": 0,
+      "trace_samples": 811,
+      "interval_median_ms": 19.779,
+      "trace_file": "/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/test_runs/boundry_test_1_20261202T212835471276Z.jsonl"
+    }
+  ],
+  "limitations": [
+    "Encoder reference tracking only; camera/laser and object-tracking performance uncalibrated.",
+    "Temperature-feedback spikes caused protective pauses in some trials; their physical/firmware cause remains unresolved.",
+    "All validation applies to the present mounting, payload, wiring, homes, and checked travel envelope."
+  ]
+}

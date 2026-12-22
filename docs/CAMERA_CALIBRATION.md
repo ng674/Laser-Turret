@@ -50,7 +50,7 @@ Run the camera-to-MuJoCo path with the measured file:
 
 ```bash
 python scripts/run_live_vision_sim.py \
-  --intrinsics config/camera/c920_1280x720_intrinsics.json
+  --calibration config/camera/c920_1280x720_intrinsics.json
 ```
 
 This calibrates camera intrinsics only. The camera-to-pan/tilt mechanical

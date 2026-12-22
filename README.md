@@ -17,6 +17,19 @@ simulation.
 
 ![V8 turret assembly preview](cad/turret_v8_K1Max/reference/V5_assembly.png)
 
+## Current integration handoff — 2026-12-21
+
+Start new software work from `main`. The preserved local webcam/simulation
+preview changes and the partner's tabular Q-learning implementation are integrated.
+The next task is reproducible Q-learning training/evaluation and connecting a
+working C920 stream through the common simulated-controller interface. Read
+[`docs/QLEARNING_WEBCAM_HANDOFF.txt`](docs/QLEARNING_WEBCAM_HANDOFF.txt) and
+[`hardware/CURRENT_STATE.md`](hardware/CURRENT_STATE.md) before continuing.
+
+Standalone servo and Pico bench work has progressed beyond the original
+procurement notes. It does not enable physical actuation from the vision pipeline.
+Manual-switch soldering remains in another chat and the laser is still boxed.
+
 ## Goals
 
 - Detect approved objects in recorded or live camera frames.
