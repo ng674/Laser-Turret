@@ -83,3 +83,19 @@ Presentation launcher: the learned demo now permits 20 minutes and up to 1,000
 illumination attempts, rather than stopping after ten. Each illumination remains
 limited to two seconds with all existing cutoffs. Q is the normal presentation
 stop. Other launchers retain their five-minute/ten-attempt defaults.
+
+## Pointing repair — 2026-12-22
+
+The learned launcher now explicitly loads versioned `config/camera/physical_demo.toml`,
+replacing its dependence on an ignored local calibration file. The session extension
+changed time/count limits only; the learned model and homes are unchanged.
+A constant trim failed to generalize, so the new effective transform uses 18
+flat-target spots at two depths (about 33 and 44 cm), with two held-out spots.
+Fit RMS is 0.0724 degrees; held-out errors are 0.0354 and 0.0858 degrees.
+Two subsequent apple positions passed repeated central-hit checks. A learned-mode
+confirmation completed 2.019 seconds without interruption and the saved frame
+shows the spot on the apple. Final Pico state was OFF/disarmed.
+The box face was only approximately measured at 7 x 7 cm; these checks establish
+local stationary-target performance, not accuracy at every distance or on a toss.
+Numeric observations are saved in `verification/pointing_repair_20261222.json`.
+The old checkpoint and generic vision-only defaults remain available.

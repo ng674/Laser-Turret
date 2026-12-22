@@ -84,3 +84,51 @@ def fit_pointing_pose(points_camera_m, joint_angles_rad, *, max_error_deg=0.25):
     ):
         raise ValueError("fitted pose outside the supported physical setup")
     return best
+
+
+def fit_two_depth_scans(reports):
+    """Fit nine spots per depth; keep each tenth spot independent of fitting."""
+    if len(reports) < 2 or any(
+        not r.get("collection_complete") or len(r.get("samples", [])) != 10 for r in reports
+    ):
+        raise ValueError("two complete ten-spot scans required")
+    if len({r.get("intrinsics_sha256") for r in reports}) != 1:
+        raise ValueError("scan intrinsics do not match")
+    depths = [float(r["plate_pose"]["centre_camera_m"][2]) for r in reports]
+    if not np.isfinite(depths).all() or min(depths) <= 0 or np.ptp(depths) < 0.05:
+        raise ValueError("scans must span at least five centimetres of camera depth")
+    training = [s for r in reports for s in r["samples"][:9]]
+    fitted = fit_pointing_pose(
+        [s["point_camera_m"] for s in training], [s["joint_angles_rad"] for s in training]
+    )
+    yaw, pitch, roll = (
+        math.radians(fitted[key])
+        for key in ("camera_yaw_deg", "camera_pitch_deg", "camera_roll_deg")
+    )
+    forward = np.array(
+        [math.cos(yaw) * math.cos(pitch), math.sin(yaw) * math.cos(pitch), math.sin(pitch)]
+    )
+    right0 = np.array([-math.sin(yaw), math.cos(yaw), 0])
+    up0 = np.array(
+        [-math.cos(yaw) * math.sin(pitch), -math.sin(yaw) * math.sin(pitch), math.cos(pitch)]
+    )
+    right = math.cos(roll) * right0 + math.sin(roll) * up0
+    up = -math.sin(roll) * right0 + math.cos(roll) * up0
+    offset = np.asarray(fitted["camera_offset_m"])
+    held_out = []
+    for report in reports:
+        sample = report["samples"][9]
+        point = np.asarray(sample["point_camera_m"], dtype=float)
+        world = offset + point[0] * right - point[1] * up + point[2] * forward
+        predicted = np.array(
+            [math.atan2(world[1], world[0]), math.atan2(world[2], math.hypot(world[0], world[1]))]
+        )
+        held_out.append(float(np.linalg.norm(np.degrees(predicted - sample["joint_angles_rad"]))))
+    if not np.isfinite(held_out).all() or max(held_out) > 0.4:
+        raise ValueError("independent two-depth pointing check failed")
+    return {
+        "fit": fitted,
+        "independent_errors_deg": held_out,
+        "camera_depths_m": depths,
+        "accepted_for_optical_validation": True,
+    }

@@ -1,0 +1,1033 @@
+{
+  "fit": {
+    "camera_offset_m": [
+      0.010306848691705228,
+      -0.13732888059212164,
+      0.046403516515995114
+    ],
+    "camera_yaw_deg": 0.15921014035974135,
+    "camera_pitch_deg": -3.2459335439652857,
+    "camera_roll_deg": 1.1896682466512434,
+    "rms_pointing_error_deg": 0.07242573882279123,
+    "max_pointing_error_deg": 0.1603984087195053,
+    "samples": 18
+  },
+  "independent_errors_deg": [
+    0.03536810997719824,
+    0.08582466888919725
+  ],
+  "camera_depths_m": [
+    0.4378802299392328,
+    0.3311837434167317
+  ],
+  "accepted_for_optical_validation": true,
+  "date": "2026-12-22",
+  "profile": "config/camera/physical_demo.toml",
+  "target_face_dimensions_m": [
+    0.07,
+    0.07
+  ],
+  "dimensions_provisional": true,
+  "scans": [
+    {
+      "mode": "bounded manual optical calibration",
+      "intrinsics_sha256": "6b37e7d85ff0df018b6ca41b8eff95ec1e2ac8fb7db58b01530fb1ef8b4f26d7",
+      "samples": [
+        {
+          "joint_angles_rad": [
+            -0.38963112012295287,
+            -0.010737865515199488
+          ],
+          "point_camera_m": [
+            -0.04915556481225245,
+            0.02559309471030845,
+            0.441857226782451
+          ],
+          "spot": {
+            "pixel": [
+              262.77569169960475,
+              200.4308300395257
+            ],
+            "visible_frames": 4,
+            "peak_score": 134.0
+          },
+          "state": {
+            "time_s": 669395.002481541,
+            "pan_rad": -0.38963112012295287,
+            "tilt_rad": -0.010737865515199488,
+            "pan_steps": 1615,
+            "tilt_steps": 1705,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.483203948183977,
+            -0.08130098175793898
+          ],
+          "point_camera_m": [
+            -0.09753186021245659,
+            0.06071204332804045,
+            0.4358532795275206
+          ],
+          "spot": {
+            "pixel": [
+              207.73918094684868,
+              240.24862038919548
+            ],
+            "visible_frames": 5,
+            "peak_score": 113.0
+          },
+          "state": {
+            "time_s": 669396.843294208,
+            "pan_rad": -0.483203948183977,
+            "tilt_rad": -0.08130098175793898,
+            "pan_steps": 1554,
+            "tilt_steps": 1659,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.483203948183977,
+            -0.047553404424454875
+          ],
+          "point_camera_m": [
+            -0.09721900799272092,
+            0.04237757958751519,
+            0.4342962745155691
+          ],
+          "spot": {
+            "pixel": [
+              207.7393216080402,
+              219.856783919598
+            ],
+            "visible_frames": 4,
+            "peak_score": 143.0
+          },
+          "state": {
+            "time_s": 669398.710907333,
+            "pan_rad": -0.483203948183977,
+            "tilt_rad": -0.047553404424454875,
+            "pan_steps": 1554,
+            "tilt_steps": 1681,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.483203948183977,
+            -0.0046019423636569235
+          ],
+          "point_camera_m": [
+            -0.09634313198537013,
+            0.022287557710946627,
+            0.4326904475398686
+          ],
+          "spot": {
+            "pixel": [
+              208.35833673053403,
+              197.3620057072972
+            ],
+            "visible_frames": 4,
+            "peak_score": 152.5
+          },
+          "state": {
+            "time_s": 669400.571820708,
+            "pan_rad": -0.483203948183977,
+            "tilt_rad": -0.0046019423636569235,
+            "pan_steps": 1554,
+            "tilt_steps": 1709,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.45252433242626416,
+            -0.08130098175793898
+          ],
+          "point_camera_m": [
+            -0.08112545761652004,
+            0.06053317458857068,
+            0.43892337729219155
+          ],
+          "spot": {
+            "pixel": [
+              226.78934840821185,
+              239.5340672418923
+            ],
+            "visible_frames": 4,
+            "peak_score": 125.5
+          },
+          "state": {
+            "time_s": 669402.418829166,
+            "pan_rad": -0.45252433242626416,
+            "tilt_rad": -0.08130098175793898,
+            "pan_steps": 1574,
+            "tilt_steps": 1659,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.45252433242626416,
+            -0.0046019423636569235
+          ],
+          "point_camera_m": [
+            -0.08021669037231056,
+            0.02283838659487871,
+            0.4357721973133263
+          ],
+          "spot": {
+            "pixel": [
+              227.22178819444446,
+              197.77777777777777
+            ],
+            "visible_frames": 5,
+            "peak_score": 145.5
+          },
+          "state": {
+            "time_s": 669404.294335333,
+            "pan_rad": -0.45252433242626416,
+            "tilt_rad": -0.0046019423636569235,
+            "pan_steps": 1574,
+            "tilt_steps": 1709,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.4095728703654662,
+            -0.08130098175793898
+          ],
+          "point_camera_m": [
+            -0.0597387560878165,
+            0.06046041147123009,
+            0.44293956515191024
+          ],
+          "spot": {
+            "pixel": [
+              251.20267417311752,
+              238.79978888106967
+            ],
+            "visible_frames": 4,
+            "peak_score": 132.0
+          },
+          "state": {
+            "time_s": 669406.180440916,
+            "pan_rad": -0.4095728703654662,
+            "tilt_rad": -0.08130098175793898,
+            "pan_steps": 1602,
+            "tilt_steps": 1659,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.4049709280018093,
+            -0.047553404424454875
+          ],
+          "point_camera_m": [
+            -0.057223202573870674,
+            0.04282148052601472,
+            0.4418581622929634
+          ],
+          "spot": {
+            "pixel": [
+              253.84780114722753,
+              219.46003824091778
+            ],
+            "visible_frames": 4,
+            "peak_score": 121.0
+          },
+          "state": {
+            "time_s": 669408.042645416,
+            "pan_rad": -0.4049709280018093,
+            "tilt_rad": -0.047553404424454875,
+            "pan_steps": 1605,
+            "tilt_steps": 1681,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.4049709280018093,
+            -0.0046019423636569235
+          ],
+          "point_camera_m": [
+            -0.05619819599097383,
+            0.02308695415000877,
+            0.4403117155726114
+          ],
+          "spot": {
+            "pixel": [
+              254.78457616316126,
+              197.76163161249204
+            ],
+            "visible_frames": 5,
+            "peak_score": 121.0
+          },
+          "state": {
+            "time_s": 669409.938093291,
+            "pan_rad": -0.4049709280018093,
+            "tilt_rad": -0.0046019423636569235,
+            "pan_steps": 1605,
+            "tilt_steps": 1709,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.4172427743048944,
+            -0.01687378866674205
+          ],
+          "point_camera_m": [
+            -0.06305461506771386,
+            0.028793678702408107,
+            0.4395250432573283
+          ],
+          "spot": {
+            "pixel": [
+              247.05360312389067,
+              204.14625488107916
+            ],
+            "visible_frames": 4,
+            "peak_score": 136.0
+          },
+          "state": {
+            "time_s": 669411.836083583,
+            "pan_rad": -0.4172427743048944,
+            "tilt_rad": -0.01687378866674205,
+            "pan_steps": 1597,
+            "tilt_steps": 1701,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        }
+      ],
+      "hardware_output": true,
+      "person_veto": false,
+      "scope": "operator-supervised calibration; user requested handheld plate",
+      "registration": {
+        "method": "forward_backward_KLT",
+        "tracks": 98,
+        "inliers": 98,
+        "median_error_px": 0.07652898132801056
+      },
+      "plate_pose": {
+        "schema": "laser_turret.rectangular_target/v1",
+        "width_m": 0.07,
+        "height_m": 0.07,
+        "image_corners_px": [
+          [
+            190.01902770996094,
+            180.0043182373047
+          ],
+          [
+            270.7297668457031,
+            178.7436065673828
+          ],
+          [
+            267.3055725097656,
+            256.6735534667969
+          ],
+          [
+            190.70578002929688,
+            257.9261779785156
+          ]
+        ],
+        "rotation_camera_from_target": [
+          [
+            0.9825874641813434,
+            -0.02465090239148114,
+            -0.18415810665013657
+          ],
+          [
+            0.00882058524028422,
+            0.9962310167601218,
+            -0.08628996767361026
+          ],
+          [
+            0.18559114340317076,
+            0.08316305824330593,
+            0.9791015438829235
+          ]
+        ],
+        "translation_camera_m": [
+          -0.11131886495616743,
+          0.006404004509856477,
+          0.4284738328816061
+        ],
+        "centre_camera_m": [
+          -0.07779108529352224,
+          0.04158081057987069,
+          0.4378802299392328
+        ],
+        "reprojection_rms_px": 1.1681624714603998,
+        "scope": "target plane relative to camera, not camera-to-servo calibration"
+      },
+      "dry_ready": true,
+      "pico": {
+        "gp0": 0,
+        "max_manual_on_ms": 5000,
+        "version": "pico-cutoff-1",
+        "reason": "host_off",
+        "manual_session": false,
+        "max_pulse_ms": 100,
+        "ok": true,
+        "heartbeat_ms": 250,
+        "armed": false
+      },
+      "initial_centre_deg": [
+        -22.47452998502701,
+        -0.9453537461367549
+      ],
+      "collect_only": true,
+      "recentered_centre_deg": [
+        -25.47452998502701,
+        -2.503438772919119
+      ],
+      "collection_complete": true
+    },
+    {
+      "mode": "bounded manual optical calibration",
+      "intrinsics_sha256": "6b37e7d85ff0df018b6ca41b8eff95ec1e2ac8fb7db58b01530fb1ef8b4f26d7",
+      "samples": [
+        {
+          "joint_angles_rad": [
+            -0.5031456984264903,
+            -0.044485442848683596
+          ],
+          "point_camera_m": [
+            -0.05031621955200738,
+            0.04451749591664444,
+            0.3310938369876148
+          ],
+          "spot": {
+            "pixel": [
+              242.8514432800147,
+              237.81485567199852
+            ],
+            "visible_frames": 4,
+            "peak_score": 146.0
+          },
+          "state": {
+            "time_s": 669565.530195958,
+            "pan_rad": -0.5031456984264903,
+            "tilt_rad": -0.044485442848683596,
+            "pan_steps": 1541,
+            "tilt_steps": 1683,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.5246214294568893,
+            -0.09510680884890975
+          ],
+          "point_camera_m": [
+            -0.060534452061737,
+            0.0638671644005218,
+            0.3313612154817749
+          ],
+          "spot": {
+            "pixel": [
+              227.7830243902439,
+              266.3658536585366
+            ],
+            "visible_frames": 5,
+            "peak_score": 144.0
+          },
+          "state": {
+            "time_s": 669567.378931833,
+            "pan_rad": -0.5246214294568893,
+            "tilt_rad": -0.09510680884890975,
+            "pan_steps": 1527,
+            "tilt_steps": 1650,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.5246214294568893,
+            -0.0674951546669682
+          ],
+          "point_camera_m": [
+            -0.060327629960843884,
+            0.053094620379471526,
+            0.33119602380871765
+          ],
+          "spot": {
+            "pixel": [
+              228.0767110702802,
+              250.48782728525495
+            ],
+            "visible_frames": 5,
+            "peak_score": 141.5
+          },
+          "state": {
+            "time_s": 669569.253345166,
+            "pan_rad": -0.5246214294568893,
+            "tilt_rad": -0.0674951546669682,
+            "pan_steps": 1527,
+            "tilt_steps": 1668,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.5246214294568893,
+            -0.02454369260617026
+          ],
+          "point_camera_m": [
+            -0.060071108063743495,
+            0.036527601677295594,
+            0.33094179332324647
+          ],
+          "spot": {
+            "pixel": [
+              228.43350017876296,
+              226.07186271004647
+            ],
+            "visible_frames": 4,
+            "peak_score": 167.5
+          },
+          "state": {
+            "time_s": 669571.130033375,
+            "pan_rad": -0.5246214294568893,
+            "tilt_rad": -0.02454369260617026,
+            "pan_steps": 1527,
+            "tilt_steps": 1696,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.4878058905476339,
+            -0.09510680884890975
+          ],
+          "point_camera_m": [
+            -0.0445008990867145,
+            0.0630241249853315,
+            0.331396012957765
+          ],
+          "spot": {
+            "pixel": [
+              251.44630730050935,
+              265.06472835314094
+            ],
+            "visible_frames": 5,
+            "peak_score": 133.5
+          },
+          "state": {
+            "time_s": 669572.988780958,
+            "pan_rad": -0.4878058905476339,
+            "tilt_rad": -0.09510680884890975,
+            "pan_steps": 1551,
+            "tilt_steps": 1650,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.4878058905476339,
+            -0.02454369260617026
+          ],
+          "point_camera_m": [
+            -0.043946665892857194,
+            0.0363194394504509,
+            0.33098663345922275
+          ],
+          "spot": {
+            "pixel": [
+              252.24398625429552,
+              225.7205560762262
+            ],
+            "visible_frames": 4,
+            "peak_score": 149.5
+          },
+          "state": {
+            "time_s": 669574.844837041,
+            "pan_rad": -0.4878058905476339,
+            "tilt_rad": -0.02454369260617026,
+            "pan_steps": 1551,
+            "tilt_steps": 1696,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.44638840927472156,
+            -0.09510680884890975
+          ],
+          "point_camera_m": [
+            -0.026874352853849814,
+            0.06236021162136266,
+            0.3314383139459068
+          ],
+          "spot": {
+            "pixel": [
+              277.4311755952381,
+              264.03683035714283
+            ],
+            "visible_frames": 4,
+            "peak_score": 172.5
+          },
+          "state": {
+            "time_s": 669576.73154175,
+            "pan_rad": -0.44638840927472156,
+            "tilt_rad": -0.09510680884890975,
+            "pan_steps": 1578,
+            "tilt_steps": 1650,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.44638840927472156,
+            -0.0674951546669682
+          ],
+          "point_camera_m": [
+            -0.026603948544356937,
+            0.05218870111097417,
+            0.3312825626572004
+          ],
+          "spot": {
+            "pixel": [
+              277.8253148207943,
+              249.05263157894737
+            ],
+            "visible_frames": 4,
+            "peak_score": 151.5
+          },
+          "state": {
+            "time_s": 669578.555374083,
+            "pan_rad": -0.44638840927472156,
+            "tilt_rad": -0.0674951546669682,
+            "pan_steps": 1578,
+            "tilt_steps": 1668,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.44638840927472156,
+            -0.02454369260617026
+          ],
+          "point_camera_m": [
+            -0.026358357456909332,
+            0.03619235894273108,
+            0.331037083292474
+          ],
+          "spot": {
+            "pixel": [
+              278.17858382506074,
+              225.49704963554322
+            ],
+            "visible_frames": 4,
+            "peak_score": 163.0
+          },
+          "state": {
+            "time_s": 669580.417230333,
+            "pan_rad": -0.44638840927472156,
+            "tilt_rad": -0.02454369260617026,
+            "pan_steps": 1578,
+            "tilt_steps": 1696,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        },
+        {
+          "joint_angles_rad": [
+            -0.46019423636569234,
+            -0.03681553890925539
+          ],
+          "point_camera_m": [
+            -0.03278822895230197,
+            0.04131636381133477,
+            0.3310967921758735
+          ],
+          "spot": {
+            "pixel": [
+              268.70514411805266,
+              233.05392359674528
+            ],
+            "visible_frames": 4,
+            "peak_score": 136.0
+          },
+          "state": {
+            "time_s": 669582.292598291,
+            "pan_rad": -0.46019423636569234,
+            "tilt_rad": -0.03681553890925539,
+            "pan_steps": 1569,
+            "tilt_steps": 1688,
+            "pan_at_limit": false,
+            "tilt_at_limit": false
+          }
+        }
+      ],
+      "hardware_output": true,
+      "person_veto": false,
+      "scope": "operator-supervised calibration; user requested handheld plate",
+      "registration": {
+        "method": "forward_backward_KLT",
+        "tracks": 100,
+        "inliers": 100,
+        "median_error_px": 0.06604227423667908
+      },
+      "plate_pose": {
+        "schema": "laser_turret.rectangular_target/v1",
+        "width_m": 0.07,
+        "height_m": 0.07,
+        "image_corners_px": [
+          [
+            199.8368682861328,
+            192.6897735595703
+          ],
+          [
+            303.2840270996094,
+            192.85348510742188
+          ],
+          [
+            303.7928466796875,
+            295.49090576171875
+          ],
+          [
+            201.7929229736328,
+            297.439697265625
+          ]
+        ],
+        "rotation_camera_from_target": [
+          [
+            0.9999548519767392,
+            0.009023207657448386,
+            -0.002979216633302671
+          ],
+          [
+            -0.009068027018854057,
+            0.9998404493912882,
+            -0.015389822838881498
+          ],
+          [
+            0.0028398757301887835,
+            0.015416143635727795,
+            0.9998771312622565
+          ]
+        ],
+        "translation_camera_m": [
+          -0.07926558504418249,
+          0.014449550318155426,
+          0.3305447827389246
+        ],
+        "centre_camera_m": [
+          -0.04395135295698592,
+          0.049126585101190626,
+          0.3311837434167317
+        ],
+        "reprojection_rms_px": 0.7303260826048946,
+        "scope": "target plane relative to camera, not camera-to-servo calibration"
+      },
+      "dry_ready": true,
+      "pico": {
+        "gp0": 0,
+        "max_manual_on_ms": 5000,
+        "version": "pico-cutoff-1",
+        "reason": "host_off",
+        "manual_session": false,
+        "max_pulse_ms": 100,
+        "ok": true,
+        "heartbeat_ms": 250,
+        "armed": false
+      },
+      "initial_centre_deg": [
+        -28.875301008846424,
+        -2.754270574383329
+      ],
+      "collect_only": true,
+      "recentered_centre_deg": [
+        -27.84097551747382,
+        -3.549775629098556
+      ],
+      "collection_complete": true
+    }
+  ],
+  "scope": "Stationary apple demo, fixed C920 640x360 and unchanged servo homes; not tossed-object or full-volume accuracy.",
+  "apple_checks": [
+    {
+      "mode": "measured manual stationary-apple pointing check",
+      "samples": [
+        {
+          "iteration": 0,
+          "goal_deg": [
+            -26.84287045963059,
+            7.814708360562717
+          ],
+          "measured_deg": [
+            -26.71875,
+            7.55859375
+          ],
+          "spot": {
+            "pixel": [
+              267.1542056074766,
+              140.7710280373832
+            ],
+            "visible_frames": 4,
+            "peak_score": 116.5
+          },
+          "pixel_error": [
+            -8.920349406304751,
+            -8.444276328398814
+          ],
+          "error_px": 12.28325837230977,
+          "central_ellipse_error": 0.3089783605505228
+        },
+        {
+          "iteration": 1,
+          "goal_deg": [
+            -26.84287045963059,
+            7.814708360562717
+          ],
+          "measured_deg": [
+            -26.71875,
+            7.55859375
+          ],
+          "spot": {
+            "pixel": [
+              267.06880733944956,
+              140.59174311926606
+            ],
+            "visible_frames": 4,
+            "peak_score": 110.5
+          },
+          "pixel_error": [
+            -8.834951138277688,
+            -8.26499141028168
+          ],
+          "error_px": 12.098200057354985,
+          "central_ellipse_error": 0.30411988037492205
+        }
+      ],
+      "passed": true,
+      "correction_requested": false,
+      "criterion": "central ellipse, radii 35 percent of target width/height",
+      "config_path": "runs/hardware_checks/box_two_depth_candidate.toml",
+      "initial_trim_deg": [
+        0.0,
+        0.0
+      ],
+      "box_px": [
+        198.13253784179688,
+        78.65150451660156,
+        120.20263671875,
+        107.35049438476562
+      ],
+      "target_px": [
+        258.2338562011719,
+        132.32675170898438
+      ],
+      "estimated_camera_depth_m": 0.3402959535844471,
+      "original_goal_deg": [
+        -26.84287045963059,
+        7.814708360562717
+      ],
+      "trim_deg": [
+        0.0,
+        0.0
+      ],
+      "final_pico": {
+        "gp0": 0,
+        "max_manual_on_ms": 5000,
+        "version": "pico-cutoff-1",
+        "reason": "host_off",
+        "manual_session": false,
+        "max_pulse_ms": 100,
+        "ok": true,
+        "heartbeat_ms": 250,
+        "armed": false
+      }
+    },
+    {
+      "mode": "measured manual stationary-apple pointing check",
+      "samples": [
+        {
+          "iteration": 0,
+          "goal_deg": [
+            -1.8644202787094757,
+            7.825099528619341
+          ],
+          "measured_deg": [
+            -2.197265625,
+            7.55859375
+          ],
+          "spot": {
+            "pixel": [
+              467.0278884462151,
+              135.7078353253652
+            ],
+            "visible_frames": 4,
+            "peak_score": 79.0
+          },
+          "pixel_error": [
+            1.7146957823005096,
+            -0.17011178410544403
+          ],
+          "error_px": 1.723113358119742,
+          "central_ellipse_error": 0.046227218982916325
+        },
+        {
+          "iteration": 1,
+          "goal_deg": [
+            -1.8644202787094757,
+            7.825099528619341
+          ],
+          "measured_deg": [
+            -2.197265625,
+            7.55859375
+          ],
+          "spot": {
+            "pixel": [
+              467.0,
+              136.19363395225463
+            ],
+            "visible_frames": 4,
+            "peak_score": 85.5
+          },
+          "pixel_error": [
+            1.742584228515625,
+            -0.6559104109948635
+          ],
+          "error_px": 1.8619393815919054,
+          "central_ellipse_error": 0.05094452869575805
+        }
+      ],
+      "passed": true,
+      "correction_requested": false,
+      "criterion": "central ellipse, radii 35 percent of target width/height",
+      "config_path": "runs/hardware_checks/box_two_depth_candidate.toml",
+      "initial_trim_deg": [
+        0.0,
+        0.0
+      ],
+      "detections": [
+        {
+          "label": "apple",
+          "score": 0.4462305009365082,
+          "box": [
+            415.40142822265625,
+            89.66846466064453,
+            106.68231201171875,
+            91.73851776123047
+          ]
+        }
+      ],
+      "box_px": [
+        415.40142822265625,
+        89.66846466064453,
+        106.68231201171875,
+        91.73851776123047
+      ],
+      "target_px": [
+        468.7425842285156,
+        135.53772354125977
+      ],
+      "estimated_camera_depth_m": 0.39820720615418487,
+      "original_goal_deg": [
+        -1.8644202787094757,
+        7.825099528619341
+      ],
+      "trim_deg": [
+        0.0,
+        0.0
+      ],
+      "final_pico": {
+        "gp0": 0,
+        "max_manual_on_ms": 5000,
+        "version": "pico-cutoff-1",
+        "reason": "host_off",
+        "manual_session": false,
+        "max_pulse_ms": 100,
+        "ok": true,
+        "heartbeat_ms": 250,
+        "armed": false
+      }
+    }
+  ],
+  "learned_confirmation": {
+    "mode": "explicit supervised apple aim, then continuous manual output",
+    "learned_firing": true,
+    "config_path": "runs/hardware_checks/box_two_depth_candidate.toml",
+    "ppo_shadow": false,
+    "shadow_eligible_events": 0,
+    "sequence_s": 0,
+    "pulse_count": 1,
+    "pulse_ms": null,
+    "continuous_on_ms": 2000,
+    "repeat_session": true,
+    "session_seconds": 30,
+    "max_illuminations": 1,
+    "firings": [
+      {
+        "number": 1,
+        "goal_deg": [
+          -1.7575195386475455,
+          7.77496610596827
+        ],
+        "alignment_tolerance_deg": 1.5000000000000002,
+        "observed_interval_s": 2.018720916006714,
+        "interrupted": null
+      }
+    ],
+    "aligned_interval_s": 0.35,
+    "maximum_wait_s": 15,
+    "detected_frames": 12,
+    "reachable_frames": 12,
+    "pulsed": true,
+    "person_veto": false,
+    "operator_requested_handheld_test": true,
+    "wait_fire_model_sha256": "4f17aca96609c7c8b90238105ea2fd3a00d8f324b2ea103466fc1629979e7c51",
+    "learning_method": "supervised imitation; CART classifier, not PPO",
+    "last_status": "Learned model: FIRE | aiming READY",
+    "joint_error_deg": 0.4397460863524546,
+    "goal_deg": [
+      -1.7575195386475455,
+      7.77496610596827
+    ],
+    "apple_box_px": [
+      415.3389892578125,
+      90.0601806640625,
+      106.5618896484375,
+      91.1611328125
+    ],
+    "final_pico": {
+      "gp0": 0,
+      "max_manual_on_ms": 5000,
+      "version": "pico-cutoff-1",
+      "reason": "host_off",
+      "manual_session": false,
+      "max_pulse_ms": 100,
+      "ok": true,
+      "heartbeat_ms": 250,
+      "armed": false
+    },
+    "stop": "illumination attempt limit reached",
+    "sequence_elapsed_s": 2.0316957500763237
+  },
+  "diagnosis": "The extended-session commit changed session limits, not aiming or the learned policy. Old calibration and homes matched the checkpoint. Constant trim failed across positions; two-depth optical geometry passed held-out and physical checks. No mechanical shift was established."
+}

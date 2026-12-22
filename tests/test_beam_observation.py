@@ -75,3 +75,21 @@ class BeamObservationTests(unittest.TestCase):
             pulse_and_observe(light, packet, fault_after_pulse, clock=lambda: clock[0])
         light.pulse.assert_called_once()
         light.off.assert_called_once()
+
+
+class SmallTargetRegistrationTests(unittest.TestCase):
+    def test_small_target_tracking_checks_reverse_consistency_and_motion_bounds(self):
+        from laser_turret.calibration.beam_observation import _register_small_static_rectangle
+
+        rng = np.random.default_rng(99)
+        image = rng.integers(30, 220, (160, 200, 3), dtype=np.uint8)
+        corners = np.array([[40, 30], [150, 30], [150, 130], [40, 130]], dtype=float)
+        shifted = cv2.warpAffine(image, np.array([[1.0, 0, 2.0], [0, 1.0, -1.0]]), (200, 160))
+        quad, report = _register_small_static_rectangle(image, shifted, corners)
+        np.testing.assert_allclose(quad, corners + [2, -1], atol=0.5)
+        self.assertGreaterEqual(report["inliers"], 15)
+        with self.assertRaises(ValueError):
+            _register_small_static_rectangle(np.zeros_like(image), shifted, corners)
+        far = cv2.warpAffine(image, np.array([[1.0, 0, 20.0], [0, 1.0, 0]]), (200, 160))
+        with self.assertRaises(ValueError):
+            _register_small_static_rectangle(image, far, corners)

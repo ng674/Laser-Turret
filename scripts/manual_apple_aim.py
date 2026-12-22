@@ -147,6 +147,9 @@ def main():
         help="accepted supervised WAIT/FIRE model; original aiming unchanged",
     )
     parser.add_argument("--max-illuminations", type=int, choices=range(1, 1001), default=10)
+    parser.add_argument(
+        "--config", type=Path, default=Path("runs/hardware_checks/live_turret_slow_follow.toml")
+    )
     args = parser.parse_args()
     if args.ppo_shadow and args.wait_fire_model:
         raise ValueError("choose either PPO shadow or the supervised firing model")
@@ -156,7 +159,7 @@ def main():
         raise ValueError("repeat session requires a continuous duration of 2, 3 or 5 seconds")
     if args.servo_port == args.pico_port:
         raise ValueError("distinct explicit ports required")
-    config = load_live_config(Path("runs/hardware_checks/live_turret_slow_follow.toml"))
+    config = load_live_config(args.config)
     geometry = build_geometry(config)
     pan, tilt = load_axis_mappings(
         Path(config.servos.roles),
@@ -168,6 +171,7 @@ def main():
         if args.continuous_seconds
         else "explicit supervised handheld apple aim and bounded pulses",
         "learned_firing": bool(args.wait_fire_model),
+        "config_path": str(args.config),
         "ppo_shadow": args.ppo_shadow,
         "shadow_eligible_events": 0,
         "sequence_s": args.sequence_seconds,

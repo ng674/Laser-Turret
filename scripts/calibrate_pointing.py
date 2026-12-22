@@ -24,7 +24,9 @@ from laser_turret.calibration.beam_observation import (
 )
 from laser_turret.calibration.capture import initial_calibration_frame
 from laser_turret.calibration.pointing_fit import fit_pointing_pose
-from laser_turret.turret.app import build_intrinsics, open_camera
+from laser_turret.calibration.pointing_trim import pixel_correction
+from laser_turret.simulation.skeet import bearing_of
+from laser_turret.turret.app import build_geometry, build_intrinsics, open_camera
 from laser_turret.turret.config import load_live_config
 from laser_turret.turret.geometry import CameraGeometry, CameraMount, load_axis_mappings
 from laser_turret.turret.light import PicoLight
@@ -49,7 +51,13 @@ def main():
     parser.add_argument(
         "--output", type=Path, default=Path("runs/hardware_checks/pointing_alignment.json")
     )
+    parser.add_argument("--centre-from-plane", action="store_true")
+    parser.add_argument("--initial-trim", type=Path)
+    parser.add_argument("--grid-step-deg", type=float, default=3.0)
+    parser.add_argument("--collect-only", action="store_true")
     args = parser.parse_args()
+    if not math.isfinite(args.grid_step_deg) or not 2.5 <= args.grid_step_deg <= 3:
+        raise ValueError("grid step must be 2.5 to 3 degrees")
     if args.execute and (
         not args.servo_port or not args.pico_port or args.servo_port == args.pico_port
     ):
@@ -120,8 +128,25 @@ def main():
         resources.callback(light.off)
         report["pico"] = light.connect()
         start = joints.read()
-        if max(abs(start.pan_rad), abs(start.tilt_rad)) > math.radians(2):
+        if not args.centre_from_plane and max(
+            abs(start.pan_rad), abs(start.tilt_rad)
+        ) > math.radians(2):
             raise RuntimeError("head is not near saved home")
+        centre = np.zeros(2)
+        base_geometry = build_geometry(config)
+        if args.centre_from_plane:
+            point = pose.centre_camera_m
+            world = (
+                base_geometry.position
+                + point[0] * base_geometry.right
+                - point[1] * base_geometry.up
+                + point[2] * base_geometry.forward
+            )
+            centre = np.degrees(bearing_of(world))
+            if args.initial_trim:
+                centre += np.asarray(json.loads(args.initial_trim.read_text())["trim_deg"])
+        report["initial_centre_deg"] = centre.tolist()
+        report["collect_only"] = args.collect_only
         joints.enable()
         deadline = time.monotonic() + 2
         while not joints.enabled:
@@ -142,7 +167,13 @@ def main():
             (1.5, 1.5),
         ]
         try:
-            for index, degrees in enumerate(waypoints):
+            for index, offset in enumerate(waypoints):
+                degrees = tuple(centre + np.asarray(offset) * args.grid_step_deg / 3)
+                if any(
+                    not low <= math.radians(v) <= high
+                    for v, (low, high) in zip(degrees, joints.limits)
+                ):
+                    raise RuntimeError("calibration point outside checked travel")
                 light.off()
                 goal = tuple(math.radians(v) for v in degrees)
                 began = time.monotonic()
@@ -161,7 +192,8 @@ def main():
                     # does not become an assumed calibration bearing.
                     stable = len(recent) >= 10 and all(
                         max(sample[axis] for sample in recent)
-                        - min(sample[axis] for sample in recent) <= math.radians(0.18)
+                        - min(sample[axis] for sample in recent)
+                        <= math.radians(0.18)
                         for axis in (1, 2)
                     )
                     if now - began >= 1.2 and error_rad <= math.radians(0.75) and stable:
@@ -225,6 +257,20 @@ def main():
                 report["samples"].append(sample)
                 args.output.write_text(json.dumps(report, indent=2) + "\n")
                 print("SPOT", json.dumps(sample), flush=True)
+                if index == 0 and args.centre_from_plane:
+                    target = np.asarray(quad).mean(axis=0)
+                    move = pixel_correction(
+                        base_geometry,
+                        (state.pan_rad, state.tilt_rad),
+                        float(np.linalg.norm(world)),
+                        target,
+                        found["pixel"],
+                    )
+                    centre += np.degrees(move)
+                    report["recentered_centre_deg"] = centre.tolist()
+            if args.collect_only:
+                report["collection_complete"] = True
+                return 0
             fit = fit_pointing_pose(
                 [s["point_camera_m"] for s in report["samples"][:9]],
                 [s["joint_angles_rad"] for s in report["samples"][:9]],
