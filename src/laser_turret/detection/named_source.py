@@ -71,6 +71,8 @@ class LatestFrameSource:
             args += [
                 "-f",
                 "avfoundation",
+                "-pixel_format",
+                "nv12",
                 "-framerate",
                 str(fps),
                 "-video_size",

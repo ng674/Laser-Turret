@@ -6,6 +6,7 @@ check below passes; otherwise the reasons are logged and shown on screen.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -25,9 +26,18 @@ class FireGateSettings:
     """The beam's image point must fall inside the target box grown by this much."""
 
     def __post_init__(self) -> None:
+        if not all(
+            math.isfinite(v) for v in (self.min_interval_s, self.veto_margin_px, self.box_margin_px)
+        ):
+            raise ValueError("pulse gate settings must be finite")
         if self.min_interval_s < 0.2:
             raise ValueError("min_interval_s must be at least 0.2 s")
-        if self.max_pulses_per_track < 1 or self.max_pulses_per_session < 1:
+        if (
+            type(self.max_pulses_per_track) is not int
+            or type(self.max_pulses_per_session) is not int
+            or self.max_pulses_per_track < 1
+            or self.max_pulses_per_session < 1
+        ):
             raise ValueError("pulse limits must be positive")
         if self.veto_margin_px < 0.0 or self.box_margin_px < 0.0:
             raise ValueError("margins must be non-negative")
@@ -66,6 +76,18 @@ class FireGate:
 
         settings = self.settings
         reasons = []
+        boxes = [*veto_boxes] + ([] if target_box is None else [target_box])
+        if (
+            not math.isfinite(now_s)
+            or any(
+                not all(math.isfinite(v) for v in (box.x, box.y, box.width, box.height))
+                or box.width <= 0
+                or box.height <= 0
+                for box in boxes
+            )
+            or (beam_px is not None and not all(math.isfinite(v) for v in beam_px))
+        ):
+            return ["invalid pulse geometry or timestamp"]
         if not operator_enabled:
             reasons.append("fire not enabled by operator")
         if not light_armed:

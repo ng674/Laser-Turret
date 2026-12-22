@@ -42,7 +42,9 @@ class NamedSourceTests(unittest.TestCase):
             self.assertEqual(packet.frame_id, 2)
             self.assertTrue((packet.image == 3).all())
             self.assertEqual(source.dropped_frames, 2)
-            self.assertIn("HD Pro Webcam C920:none", popen.call_args.args[0])
+            args = popen.call_args.args[0]
+            self.assertIn("HD Pro Webcam C920:none", args)
+            self.assertEqual(args[args.index("-pixel_format") + 1], "nv12")
             self.assertGreaterEqual(time.monotonic(), packet.received_monotonic_s)
             source.close()
 

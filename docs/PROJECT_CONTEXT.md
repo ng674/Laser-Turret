@@ -8,6 +8,18 @@ a CAD-derived MuJoCo digital twin, then hardware-in-the-loop motion. Treat any
 optical source as a separate, normally-off subsystem. Use an LED or screen
 reticle for all development and calibration.
 
+## Operator-armed extension — 2026-12-22
+
+After the integration snapshot was pushed to nikil-dev, the user explicitly
+requested connecting learned firing to the existing Class 1 module. The new
+fire mode requires explicit CLI opt-in, manual arming, accepted camera/sign/beam
+alignment, bounded pulses and OFF on loss/faults. This supersedes the earlier
+simulation-only task scope for this supervised experiment. Vision and motors
+modes remain dry; main is unchanged. See docs/LIVE_TURRET.md and
+HARDWARE_TEST_PLAN.md for actual connected-device results and remaining gates.
+The verified experimental capture mode is now 640x360 / 30 fps; calibration must
+match it. No learned physical optical test has been performed yet.
+
 ## Experimental integration — 2026-12-22
 
 On nikil-dev, abhi-dev's trained PPO tracker and simulated firing agent coexist

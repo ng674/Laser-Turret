@@ -30,7 +30,8 @@ The diameter after `:` is in metres and affects the estimated range. Enter an
 actual measured value for physical work; arbitrary objects are not all spheres.
 People/body parts/animals are rejected as prompts. Default camera geometry is
 explicitly provisional, so reticles and simulated pulse proposals are estimates.
-The physical Pico is never opened by this runtime, in any supported mode.
+Vision and motors modes never open the Pico. Only the explicitly opted-in fire
+mode can connect it; it still starts OFF/disarmed.
 
 On macOS the camera is selected by its configured name, `HD Pro Webcam C920`.
 If it is missing or ambiguous, startup fails instead of using FaceTime. `--camera N`
@@ -73,13 +74,62 @@ current positions before enabling, and checks a 300 ms command lease plus
 voltage/temperature/status/travel. Target loss holds current position. Real
 faults stop the worker; they do not automatically re-arm.
 
+## Operator-armed learned firing
+
+The user explicitly requested this extension on December 22 after the original
+integration was pushed as `34b6ae1`. That request expands the earlier repository
+scope restriction. It does not change main or the normal vision/motor modes.
+
+Physical fire mode requires all motor calibration gates plus observed laser-to-
+reticle alignment (`light.boresight_verified = true`). Keep this false until
+alignment has actually been checked; no acceptance values were invented here.
+The supplied config remains deliberately unqualified for physical pointing.
+Use only the existing VLM-650-01 LPO Class 1 module and the established E1/E15
+switch path; this is not qualification of a different optical source.
+
+After measured camera/sign/alignment acceptance and an appropriate beam backstop:
+
+```bash
+.venv/bin/laser-turret-agent --config /path/to/accepted_local.toml --mode fire \
+  --servo-port /dev/cu.YOUR_SERVO_PORT --pico-port /dev/cu.YOUR_PICO_PORT \
+  --enable-light --targets "apple:0.067"
+```
+
+Replace the provisional 0.067 m size with the apple's measured diameter. All
+physical modes require the visible operator window; recorded input is refused.
+The CLI flags connect the Pico and force OFF, but do not arm or emit. Press `m`
+to enable the motor worker. Once current tracking is valid and clear, `f`
+deliberately arms learned pulse delivery. Pressing `f` again immediately disarms.
+The PPO chooses timing; the final gate checks fresh tracking, current joint
+feedback, bounds, projected aim and veto detections before each pulse.
+
+Initial limits are **50 ms**, **one pulse per arm**, **one per target track**,
+and a **10 second arm window**. After the pulse budget is consumed, no further
+heartbeats/pulses are sent. The firmware finishes the bounded pulse, then the
+host disarms. No automatic re-arm occurs. A new `f` action is required, and a
+track already pulsed stays ineligible. A visible person/face anywhere in the
+frame blocks physical firing. Detection is an additional check, not a physical
+interlock or proof the area is safe.
+
+HOLD, target entry/change, one missed target observation, stale/slow input,
+camera gaps, faults and arm expiry disarm. Target entry also holds motors; press
+`h` after finishing to release HOLD. Inference and camera stalls cannot keep a
+source on: the unchanged Pico firmware caps every pulse at 100 ms (this profile
+uses 50 ms) and disarms when heartbeats stop for 250 ms. No background thread
+keeps the light armed. E15 remains the separate manual power cutoff; E1's slide
+must remain OFF for GPIO control.
+
 The experiment defaults to conservative +/-10 degree pan and +/-5 degree tilt
 soft limits, bounded by the saved hard encoder range. The local 12.7 V allowance
 is explicitly recorded and does not resolve the unmeasured supply-voltage issue.
 
-`--mode fire`, `--enable-light`, and `--pico-port` cannot activate the physical
-source. The learned firing agent is used in simulation/dry overlays only. For
-manual physical pulse tests, use the separate existing hardware bench procedure.
+Use [HARDWARE_TEST_PLAN.md](HARDWARE_TEST_PLAN.md) for the required staged checks.
+The user-confirmed E15-OFF dry check exercised the real Pico; no connected learned
+beam test has been performed. The old 1280x720 request fell back to 10 fps. The experimental profile now uses
+verified 640x360 / 30 fps NV12 capture; the full live vision loop measured about
+31.5 Hz in a short check. Keep the 15 fps gate. This is capture/pipeline timing,
+not a target-detection accuracy result. Intrinsic calibration must now be recorded
+at 640x360; an old 1280x720 matrix will be rejected.
 
 ## What logs mean
 

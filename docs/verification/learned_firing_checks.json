@@ -1,0 +1,184 @@
+{
+  "date": "2026-12-22",
+  "baseline_pushed_first": "34b6ae15d17125866c03a1e3cc6bcd36d23cc60b",
+  "branch": "nikil-dev",
+  "tests": {
+    "command": "make check",
+    "project": 242,
+    "bench": 62,
+    "pico": 9,
+    "total": 313,
+    "passed": true,
+    "new_firing_integration_cases": 16,
+    "ruff_changed_files": "passed"
+  },
+  "hardware": {
+    "status": {
+      "kind": "connected hardware status; no motion or ARM/PULSE commands",
+      "wall_time": "2026-12-22T03:18:04-0500",
+      "servo_port": "/dev/cu.usbmodem5B901515461",
+      "pico_port": "/dev/cu.usbmodem1101",
+      "servos": {
+        "2": {
+          "feedback": {
+            "position": 1864,
+            "voltage_v": 12.7,
+            "temperature_c": 26,
+            "status": 0,
+            "moving": 0
+          },
+          "torque_enabled": 0
+        },
+        "1": {
+          "feedback": {
+            "position": 1715,
+            "voltage_v": 12.5,
+            "temperature_c": 27,
+            "status": 0,
+            "moving": 0
+          },
+          "torque_enabled": 0
+        }
+      },
+      "pico": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "boot",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      },
+      "pico_final_off": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    },
+    "pico_e15_off": {
+      "test": "Pico bounded-output dry check",
+      "manual_laser_power": "E15 OFF, user confirmed",
+      "motor_commands": false,
+      "electrical_measurement": false,
+      "note": "GPIO firmware readback only; no beam observation or voltage measurement",
+      "initial": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      },
+      "pulse_acknowledged": true,
+      "after_pulse": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "pulse_complete",
+        "heartbeat_ms": 250,
+        "armed": true,
+        "version": "pico-cutoff-1"
+      },
+      "after_missing_heartbeat": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "heartbeat_timeout",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      },
+      "passed": true,
+      "final": {
+        "max_pulse_ms": 100,
+        "ok": true,
+        "gp0": 0,
+        "reason": "host_off",
+        "heartbeat_ms": 250,
+        "armed": false,
+        "version": "pico-cutoff-1"
+      }
+    },
+    "initial_720p_capture": {
+      "kind": "camera only; no serial ports opened",
+      "frames": 45,
+      "image_shape": [
+        720,
+        1280,
+        3
+      ],
+      "received_fps": 8.931635108030328,
+      "source": {
+        "backend": "ffmpeg-avfoundation-named",
+        "camera_name": "HD Pro Webcam C920",
+        "video": null,
+        "requested_mode": [
+          1280,
+          720,
+          30.0
+        ],
+        "mailbox_frames": 1,
+        "dropped_frames": 0,
+        "timestamp": "monotonic time after receipt, not measured exposure time"
+      }
+    }
+  },
+  "live_vision": [
+    {
+      "requested_resolution": [
+        1280,
+        720
+      ],
+      "frames": 44,
+      "detected_apple_frames": 0,
+      "median_loop_hz": 10.231059076539818,
+      "held_reasons": {
+        "no visible target; holding position and searching": 5,
+        "loop 15 Hz below 15 Hz": 1,
+        "loop 14 Hz below 15 Hz": 1,
+        "loop 13 Hz below 15 Hz": 1,
+        "loop 12 Hz below 15 Hz": 2,
+        "loop 11 Hz below 15 Hz": 5,
+        "loop 10 Hz below 15 Hz": 29
+      },
+      "physical_pulses": 0,
+      "hardware_ports_opened_by_vision": false,
+      "target_presence_confirmed": false
+    },
+    {
+      "requested_resolution": [
+        640,
+        360
+      ],
+      "frames": 89,
+      "detected_apple_frames": 0,
+      "median_loop_hz": 31.478324665726824,
+      "held_reasons": {
+        "no visible target; holding position and searching": 89
+      },
+      "physical_pulses": 0,
+      "hardware_ports_opened_by_vision": false,
+      "target_presence_confirmed": false
+    }
+  ],
+  "limits": {
+    "physical_learned_laser_test_performed": false,
+    "motor_motion_performed": false,
+    "accepted_camera_geometry_supplied": false,
+    "boresight_verified": false,
+    "object_size_measured": false,
+    "preview_apple_diameter_m": 0.067
+  },
+  "camera_resolution_fix": "1280x720 failed AVFoundation configuration and fell back to 10 fps. Explicit NV12 640x360 at 30 fps works; new live profile uses 640x360. No guard thresholds were reduced.",
+  "main_preserved": {
+    "unchanged": true,
+    "main_head": "ade12f919dbf265238be55ea93904485078f08a6",
+    "origin_main": "ade12f919dbf265238be55ea93904485078f08a6",
+    "main_working_diff_sha256": "ec195ddff720110eb27241e075801f859209a09b1756e156c7afffbd3224eaf9"
+  }
+}

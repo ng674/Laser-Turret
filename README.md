@@ -25,8 +25,10 @@ existing Q-learning/PID and physical bench tools. Main is preserved. Read
 measured results, limitations and the remaining physical calibration gates.
 [Live preview instructions](docs/LIVE_TURRET.md) and
 [simulation training instructions](docs/SKEET_PPO.md) describe the new entrypoint.
-The learned firing decisions stay in simulation/preview; physical optical control
-remains separate. The user has now mounted and connected the optical module.
+The user subsequently requested an operator-armed learned firing extension.
+It is available only through explicit fire mode after measured camera/sign/beam
+alignment gates; vision and motors modes remain optical-output-free. See
+[the staged hardware test plan](docs/HARDWARE_TEST_PLAN.md).
 
 ## Current integration handoff — 2026-12-21
 
@@ -233,7 +235,8 @@ manifests and small deterministic fixtures are versioned.
   output rather than continued prediction-driven motion.
 - Physical motion requires conservative joint/rate limits, a clamped base,
   manual enable, and an independent stop.
-- This repository does not implement autonomous optical-source activation.
+- Physical optical output requires explicit fire-mode opt-in and manual arming;
+  default modes do not connect an optical source. See docs/LIVE_TURRET.md.
 
 ## Documentation
 

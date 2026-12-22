@@ -1,3 +1,9 @@
+> Snapshot of the original integration pushed as `34b6ae1`. After this push,
+> the user explicitly requested operator-armed learned firing. The current
+> [LIVE_TURRET.md](LIVE_TURRET.md) and [HARDWARE_TEST_PLAN.md](HARDWARE_TEST_PLAN.md)
+> describe that extension and the subsequent connected-device checks. Statements
+> below about disconnected ports and simulation-only firing apply to the original snapshot.
+
 # Agent integration experiment on nikil-dev
 
 Updated December 22, 2026. This experiment imports `abhi-dev` commit `42181d5`

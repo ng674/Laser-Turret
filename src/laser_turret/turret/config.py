@@ -131,6 +131,20 @@ class ServoSettings:
 @dataclass(frozen=True, slots=True)
 class LightSettings:
     pulse_ms: int = 50
+    boresight_verified: bool = False
+    """Set only after observed beam/reticle alignment across the intended test area."""
+    arm_timeout_s: float = 10.0
+    max_pulses_per_arm: int = 1
+
+    def __post_init__(self) -> None:
+        if type(self.pulse_ms) is not int or not 1 <= self.pulse_ms <= 100:
+            raise ValueError("light pulse must be an integer 1..100 ms")
+        if not math.isfinite(self.arm_timeout_s) or not 0 < self.arm_timeout_s <= 30:
+            raise ValueError("manual arm window must be finite and at most 30 s")
+        if type(self.max_pulses_per_arm) is not int or not 1 <= self.max_pulses_per_arm <= 10:
+            raise ValueError("manual arm pulse budget must be 1..10")
+        if type(self.boresight_verified) is not bool:
+            raise ValueError("boresight_verified must be a boolean")
 
 
 @dataclass(frozen=True, slots=True)

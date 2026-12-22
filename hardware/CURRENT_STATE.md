@@ -3,8 +3,18 @@
 This is the nikil-dev experiment. The user authorized merging the abhi-dev agent
 with the current hardware work; main remains unchanged. See
 [AGENT_INTEGRATION.md](../docs/AGENT_INTEGRATION.md) for verified results and limits.
-No USB hardware ports were available during this integration: protocol emulators
-and recorded video passed, but no new physical motion or optical test was run.
+Original integration had no devices connected. Subsequent user-authorized checks
+found both servos and Pico, with pan 1864 / tilt 1715 encoder counts, stationary
+and torque disabled. Pan reported 12.7 V / 26 C; tilt 12.5 V / 27 C, status zero.
+Pico firmware handshake passed and final output was OFF/disarmed. With E15 OFF
+(user confirmed), a real Pico 50 ms pulse command ended in GP0 LOW; a missing
+heartbeat disarmed it. This is firmware GPIO readback, not an electrical or
+optical measurement. No motion or learned optical activation was performed.
+C920 capture initially delivered only 9–10 fps at 1280x720 due to capture-mode
+configuration fallback. The experimental profile now uses verified 640x360 /
+30 fps NV12; a short full live-vision loop measured about 31.5 Hz. No apple was
+detected during the ambient check; user-visible object testing is still needed.
+Intrinsics must match 640x360. See docs/HARDWARE_TEST_PLAN.md for the next tests.
 
 ## Delivered configuration
 
@@ -60,8 +70,9 @@ hardware watchdog is configured but its reset path was not fault-injection teste
 
 E1's physical ON position overrides GPIO. This software is not an independent
 emergency stop and no interlock qualification is claimed. Keep source permission
-separate from learned tracking/control. The current ML task must not transmit any
-Pico ARM/PULSE commands.
+separate from learned tracking/control. The original ML handoff prohibited Pico ARM/PULSE commands. The user has now
+explicitly requested supervised learned firing; the new fire mode is separate,
+calibration-gated and manually armed. Main is unchanged.
 
 ## Remaining camera-to-system work
 
@@ -75,8 +86,9 @@ Pico ARM/PULSE commands.
   evaluated against PID and recorded video; see the integration report.
 - Motor mode rejects missing measured intrinsics/extrinsics and unverified signs.
   The new profile starts at ±10° pan / ±5° tilt, with explicit operator enable.
-- Use laser-disconnected physical checks after accepted calibration. The learned
-  firing policy produces simulation/preview decisions only; it cannot open Pico.
+- Use laser-disconnected physical checks after accepted calibration. The user
+  requested a separate fire mode: it requires measured calibration, verified
+  beam alignment, explicit CLI opt-in and manual arming; normal modes stay dry.
 
 ## Provenance
 

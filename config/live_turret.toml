@@ -1,13 +1,13 @@
 # Live turret: camera -> YOLO-World -> tracker PPO -> servos, firing PPO -> fire gate
-# -> simulated pulse proposal (docs/LIVE_TURRET.md). Physical optical activation
-# stays in the independent manual bench tools. Default vision opens no ports.
+# -> gated pulse proposal (docs/LIVE_TURRET.md). Physical output additionally
+# needs explicit fire mode/CLI opt-in/manual arming. Default vision opens no ports.
 # Geometry and dynamics below are provisional until measured on the turret.
 
 [camera]
 index = 0
 device_name = "HD Pro Webcam C920" # macOS captures by NAME, not a shifting device index
-width = 1280
-height = 720
+width = 640                     # verified C920 30 fps mode on this build
+height = 360                    # calibration must match this exact mode
 fps = 30.0
 intrinsics = ""                  # measured calibration JSON; empty = use the FOV below
 horizontal_fov_deg = 70.4        # Logitech C920 at 16:9 (provisional)
@@ -67,6 +67,9 @@ soft_tilt_limit_deg = 5.0        # first experiment; hard bounds remain +/-25 de
 
 [light]
 pulse_ms = 50                    # Pico firmware caps pulses at 100 ms
+boresight_verified = false       # require observed laser/reticle alignment before fire mode
+arm_timeout_s = 10.0             # no automatic re-arm on timeout/loss
+max_pulses_per_arm = 1           # first physical tests: one pulse per deliberate f key arm
 
 [gate]
 min_interval_s = 0.3

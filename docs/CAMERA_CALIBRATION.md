@@ -56,3 +56,19 @@ python scripts/run_live_vision_sim.py \
 This calibrates camera intrinsics only. The camera-to-pan/tilt mechanical
 transform, joint zeros, directions, and limits are separate measurements before
 physical motion is enabled.
+
+## nikil-dev operator-armed experiment
+
+The December 22 connected C920 test found that 1280x720 capture fell back to
+10 fps, while 640x360 / 30 fps worked. config/live_turret.toml now requests the
+verified 640x360 mode. Use **640x360** for that experiment's accepted calibration:
+
+```bash
+laser-turret-calibrate-camera --camera YOUR_VERIFIED_C920_INDEX \
+  --width 640 --height 360 --fps 30 \
+  --output config/camera/c920_640x360_intrinsics.json
+```
+
+Verify the C920 preview before capturing; index numbers are backend-specific.
+The board and quality gates above still apply. Do not reuse the 1280x720 matrix
+or merely change dimensions in its JSON. The existing main workflow is preserved.

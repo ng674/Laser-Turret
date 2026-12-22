@@ -36,7 +36,7 @@ class PicoLight:
         transport: LineTransport,
         *,
         pulse_ms: int,
-        reply_timeout_s: float = 0.25,
+        reply_timeout_s: float = 0.10,
         clock=time.monotonic,
     ) -> None:
         if not 1 <= pulse_ms <= 100:
@@ -94,25 +94,41 @@ class PicoLight:
         return status
 
     def arm(self) -> None:
-        self._require("ARM", self._exchange("ARM"), armed=True, gp0=0)
-        self.armed = True
+        try:
+            self._require("ARM", self._exchange("ARM"), armed=True, gp0=0)
+            self.armed = True
+        except Exception:
+            self.off()
+            raise
 
     def heartbeat(self) -> None:
         """Call at least every 100 ms while armed; a missed beat disarms the Pico."""
 
         if not self.armed:
             return
-        reply = self._exchange("HB")
-        if reply.get("ok") is not True or reply.get("armed") is not True:
-            self.armed = False
-            raise LightFault(f"Pico disarmed ({reply.get('reason')})")
+        try:
+            reply = self._exchange("HB")
+            if reply.get("ok") is not True or reply.get("armed") is not True:
+                raise LightFault(f"Pico disarmed ({reply.get('reason')})")
+        except Exception:
+            self.off()
+            raise
 
     def pulse(self) -> None:
         if not self.armed:
             raise LightFault("pulse requested while disarmed")
-        self._require(f"PULSE {self.pulse_ms}", self._exchange(f"PULSE {self.pulse_ms}"), gp0=1)
-        self.last_pulse_s = self.clock()
-        self.pulses += 1
+        try:
+            self._require(
+                f"PULSE {self.pulse_ms}",
+                self._exchange(f"PULSE {self.pulse_ms}"),
+                armed=True,
+                gp0=1,
+            )
+            self.last_pulse_s = self.clock()
+            self.pulses += 1
+        except Exception:
+            self.off()
+            raise
 
     def off(self) -> None:
         """Best effort OFF/DISARM; never raises."""
