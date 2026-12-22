@@ -1,132 +1,78 @@
-# Hardware status — 2026-12-22
+# Current hardware state — 2026-12-22
 
-This is the nikil-dev experiment. The user authorized merging the abhi-dev agent
-with the current hardware work; main remains unchanged. See
-[AGENT_INTEGRATION.md](../docs/AGENT_INTEGRATION.md) for verified results and limits.
-Original integration had no devices connected. Subsequent user-authorized checks
-found both servos and Pico, with pan 1864 / tilt 1715 encoder counts, stationary
-and torque disabled. Pan reported 12.7 V / 26 C; tilt 12.5 V / 27 C, status zero.
-Pico firmware handshake passed and final output was OFF/disarmed. With E15 OFF
-(user confirmed), a real Pico 50 ms pulse command ended in GP0 LOW; a missing
-heartbeat disarmed it. This is firmware GPIO readback, not an electrical or
-optical measurement. Subsequent small motion tests are summarized below; no
-learned optical activation has been performed.
-C920 capture initially delivered only 9–10 fps at 1280x720 due to capture-mode
-configuration fallback. The experimental profile now uses verified 640x360 /
-30 fps NV12; a short full live-vision loop measured about 31.5 Hz. No apple was
-detected during the ambient check; user-visible object testing is still needed.
-Intrinsics must match 640x360. See docs/HARDWARE_TEST_PLAN.md for the next tests.
+This is the assembled rig used by Nikil Gokul and Andy Chen for the **CS 520**
+final project. The integrated code was synchronized to `main` and `nikil-dev` at
+`f061350`. The [report](../docs/report/CS520_Final_Report.pdf) and
+[pointing evidence](../docs/verification/pointing_repair_20261222.json) supersede
+earlier no-device, boxed-laser, and calibration-pending snapshots.
 
-## Delivered configuration
+## Delivered build
 
-| Label | Actual part / role | Current evidence |
+| Label | Component / role | Recorded state |
 | --- | --- | --- |
-| E1 | Pololu #2810 Mini MOSFET slide switch, LV | Header strips soldered; manual and Pico-controlled LED tests passed. Physical slide switch stays OFF for GPIO control. |
-| E2 | ALITOVE 12 V / 5 A supply | Servo-power branch only; existing bench protections retained. |
-| E3 | 5 V / 4 A, 20 W supply | Separate switch branch; never parallel its positive rail with E2 or feed 12 V into Pico/optical module. |
-| E4 / E5 | Two Waveshare ST3215-HS bus servos | Assembled and configured. Current logical mapping below supersedes early ID labels. |
-| E6 | Original Raspberry Pi Pico, RP2040, headers fitted | MicroPython 1.29.0; switch-control firmware installed. Not the servo driver. |
-| E7 | Wonrabai / Waveshare-compatible Bus Servo Adapter (A) | Computer-to-servo USB bus bridge. |
-| Camera | Logitech C920 / C920S series, fixed mounting plan | Fixed webcam is assembled and has worked in earlier tracking tests. Current live availability and measured calibration still require checks. |
-| E15 | Daier KCD2-201-B, four-terminal DPST rocker | User completed soldering, insulation and mounting; manual ON/OFF LED checks passed. No independent interlock qualification claimed. |
-| E17 | VLM-650-01 LPO low-power laser module | Opened, leads extended and mounted; user observed earlier manual pulses. No optical activation during this integration. |
+| E1 | Pololu #2810 LV switch | Soldered; controlled by Pico GP0. Physical slide stays OFF for GPIO control. |
+| E2 | 12 V / 5 A supply | Servo branch; reported-voltage allowance is 12.7 V in this rig's profile, not an independent voltage measurement or supply fix. |
+| E3 | 5 V / 4 A supply | Separate optical/switch branch; do not combine its positive rail with the servo supply. |
+| E4/E5 | Waveshare ST3215-HS servos | Mounted; serial feedback and movement checks completed. |
+| E6 | Original RP2040 Pico | Headers fitted; `pico-cutoff-1` normally-OFF firmware installed. |
+| E7 | Bus Servo Adapter A | USB bridge to the daisy-chained servo bus. |
+| Camera | Fixed Logitech C920/C920S | Named C920 capture, accepted 640 × 360 calibration, requested 30 fps. |
+| E15 | Four-terminal rocker cutoff | User completed soldering, insulation and mounting; manual checks recorded. |
+| E17 | VLM-650-01 LPO Class 1 module | Mounted with extended leads; selected physical optical frames recorded. |
 
-The user reports the assembly and wiring are now connected. Updated cable routing
-and electrical readiness still need a current physical check before movement. Older bearings, shafts,
-DFRobot servo and analog-feedback descriptions in procurement files are historical.
+## Servo mapping and motion
 
-## Current servo roles and checked range
+Source: [servo_roles.json](bench/servo_roles.json). Encoder period: 4096 steps/rev.
 
-Source of truth: `bench/servo_roles.json`. Encoder period is 4096 steps/revolution.
+| Axis | Bus ID | Home | Checked encoder bounds | Observed positive direction |
+| --- | --- | --- | --- | --- |
+| Pan | 2 | 1869 | 1414–2324 (about ±40°) | Right |
+| Tilt | 1 | 1712 | 1428–1996 (about ±25°) | Up |
 
-| Axis | Bus ID | Custom home command | Mechanically checked encoder bounds |
-| --- | --- | --- | --- |
-| Pan | 2 | 1869 | 1414–2324, approximately ±40 degrees about home |
-| Tilt | 1 | 1712 | 1428–1996, approximately ±25 degrees about home |
+The bounds depend on the checked cable route; revisit after moving wires or mounts.
+Bench rectangle and figure-eight runs are encoder/reference studies, not optical
+accuracy or ball-tracking speed qualifications. The final apple script requests
+400 steps/s (about 35.2°/s), independently of faster bench presets. The motor
+worker retains its 300 ms lease and bounded acceleration/travel.
 
-The bounds were checked with the then-current cable routing; reassess after
-routing changes. Degree signs in the simulator must be calibrated to actual
-joint direction rather than inferred from screenshots or clockwise wording.
+## Calibration and final supervised demo
 
-Latest recorded saved fastest rounded-rectangle preset completed its perimeter
-in 6.485 s, returned home, and reported 0.527 degree maximum encoder/reference
-error on each axis. Latest figure-eight completed in about 6.8 s and returned
-home. Neither is an optical accuracy claim, a servo rated maximum, or a validated
-ball-tracking speed. Thermal telemetry spikes remain unresolved. Existing voltage,
-temperature, following-error, travel and timeout guards must remain in force.
+- C920: 28 checkerboard views, 21 mm squares, 0.1187 px RMS reprojection error.
+- Two-depth effective pointing fit: 18 fitting spots; 0.0724° RMS. Two withheld
+  checks: 0.0354° and 0.0858°. The roughly 7 × 7 cm target face remains provisional.
+- Two later apple positions passed repeated central-region spot checks.
+- A learned WAIT/FIRE confirmation completed its requested two-second activation;
+  the saved frame shows a spot on the apple and final Pico state OFF/disarmed.
+- The earlier handheld learned run had three attempts ending early under motion
+  or perception cutoffs. These are preserved in the evidence, not counted as full
+  two-second completions.
 
-The final-command governor may retime requests, so compare actual governed speed
-and duration rather than preset names. The timing fit in `bench/motion_model.json`
-is empirical servo compensation, not a learned visual-tracking policy.
+The primary launcher is `scripts/Learned Apple Demo.command`, with
+`config/camera/physical_demo.toml`. Explicit serial paths are machine-specific;
+reconnecting devices may change them. The final demo uses geometric aiming and
+a supervised-imitation tree, not PPO. Only local held-object behavior is established.
 
-## New motion acceptance — 2026-12-22
+## Pico protocol and limits
 
-User observed and confirmed positive pan toward the turret's right, positive tilt
-upward, and loose cables throughout a combined rectangle. Config pan_sign and
-tilt_sign remain +1; signs_verified is now true based on that observation.
-Nominal individual sweeps were +/-10 degrees pan and +/-5 tilt; the combined
-rectangle was +/-8 pan / +/-4 tilt. Actual sampled ranges were about -9.76..9.58
-pan and -4.57..4.66 tilt. The repeat returned home and verified both torque states
-OFF. This is direction/clearance acceptance, not calibrated pointing accuracy.
+GP0 controls E1 ON, with common ground. Boot and exit are OFF/disarmed. Normal
+`PULSE n` is capped at 100 ms. Separately armed `ARM_MANUAL` / `MANUAL_ON n`
+supports up to 5000 ms; the demo requests 2000 ms. Heartbeat loss after 250 ms,
+explicit OFF, or the device deadline ends output. The host requests OFF on target
+loss, stale input, misalignment, fault, or operator exit. GPIO readback is not an
+independent optical-power measurement, and the watchdog reset path has not been
+comprehensively fault-injection tested. E15 is the physical supply interruption;
+E1's physical ON position overrides GPIO control.
 
-The initial smaller test stopped on one pan 73 C sample. Twenty post-stop
-register checks were 34 C pan / 34-35 C tilt, status zero, both torques OFF.
-A deliberate new preflight and larger repeat completed without another fault.
-No cutoff was raised and no automatic fault rearm was introduced. The cause of
-that thermal reading remains unresolved. See docs/verification/small_motion_checks.json.
+## Unresolved issues and scope
 
-## Pico branch
+Thermal spikes and 12.6–12.7 V supply-boundary telemetry need independent
+instrumentation. A later extended session stopped at a reported pan temperature
+of 54 C; later readings were 35–36 C. This does not establish either harmless
+sensor error or sustained overheating. Preserve the 50 C cutoff and all existing
+voltage/status/following-error/travel/timeout checks. Do not automatically rearm
+a hardware fault. No hardware operation is performed merely by reading this file.
 
-Source and evidence: `pico_control/`. GP0 drives E1 ON; ground is shared. It starts
-OFF/disarmed, requires heartbeat within 250 ms, and caps individual pulses at
-100 ms. USB ASCII command protocol: STATUS, ARM, HB, PULSE n, OFF/DISARM.
-It is now an auto-start application; old Python-REPL blink commands are obsolete.
-User observed three E1 LED pulses and OFF, OFF during Pico USB loss, and OFF after
-USB reconnect. Readback is GPIO state, not independent voltage sensing. The 1 s
-hardware watchdog is configured but its reset path was not fault-injection tested.
-
-E1's physical ON position overrides GPIO. This software is not an independent
-emergency stop and no interlock qualification is claimed. Keep source permission
-separate from learned tracking/control. The original ML handoff prohibited Pico ARM/PULSE commands. The user has now
-explicitly requested supervised learned firing; the new fire mode is separate,
-calibration-gated and manually armed. Main is unchanged.
-
-## Photo/CAD initialization — 2026-12-22
-
-User supplied IMG_3434/3436/3437 with rulers and requested using them with CAD.
-The profile now seeds camera position at [0.0375,-0.125,0.046] metres relative to
-the common axis intersection. Nominal horn-relative sideways separation is about
-15.3 cm, versus 12.5 cm from the common-axis origin; these are different references.
-This is CAD-derived initialization supported by photo layout, not accepted camera
-extrinsics. Yaw/pitch remain provisional, geometry.measured=false and boresight
-unverified. No physical devices were opened during this review. See
-[CAMERA_ALIGNMENT_SEED.md](../docs/CAMERA_ALIGNMENT_SEED.md). Actual angular/beam
-alignment is still needed. User subsequently reported the apple body width as
-about 7 cm plus 5 mm; the profile now uses 0.075 m as its approximate diameter.
-
-## Remaining camera-to-system work
-
-- Identify the actual camera/backend and log requested versus delivered mode/FPS.
-- Accepted C920 intrinsics now exist at config/camera/c920_640x360_intrinsics.json:
-  28 views, 21 mm squares, RMS 0.119 px, all implemented quality gates passed.
-  The experimental profile now loads them; see docs/verification/camera_intrinsics_acceptance.json.
-- Measure camera-to-axis transform, boresight, sign conventions and depth/parallax
-  assumptions. A fixed offset camera cannot use pixels as joint angles directly.
-- Reconcile simulation limits and dynamics with bench evidence, marking all other
-  mass, friction, backlash, latency and geometry parameters provisional.
-- The original Q-learning/PID approach remains available. The new PPO branch was
-  evaluated against PID and recorded video; see the integration report.
-- Motor mode rejects missing measured intrinsics/extrinsics and unverified signs.
-  The new profile starts at ±10° pan / ±5° tilt, with explicit operator enable.
-- Use laser-disconnected physical checks after accepted calibration. The user
-  requested a separate fire mode: it requires measured calibration, verified
-  beam alignment, explicit CLI opt-in and manual arming; normal modes stay dry.
-
-## Provenance
-
-Original bench workspace:
-`/Users/nikilgokul/Documents/ChatGPT/Laser Turret/assembly_reference/`.
-The small JSON summaries under `bench/evidence/` preserve historical absolute
-trace paths; full raw JSONL traces and photos remain in that local workspace.
-Paths in those reports are provenance and are not portable training fixtures.
-No archived photos, recordings or large generated runs were copied into Git.
+The supervised handheld mode has no independent hand/person veto or optical
+sensor. It is not a certified safety system. Broad-volume hit rates, full camera
+coverage, and tossed-object interception remain unverified. Historical integration
+and procurement records should not override this current state.

@@ -31,3 +31,7 @@ hardware/bench/runs/
 hardware/bench/live_camera_servo_*.jsonl
 hardware/bench/wire_clearance_servo_*.jsonl
 hardware/bench/wire_clearance_pico_*.json
+
+# Machine-local checkpoints and downloaded detector caches.
+local_checkpoints/
+weights/

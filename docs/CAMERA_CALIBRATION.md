@@ -1,89 +1,58 @@
 # C920 intrinsic calibration
 
-This procedure measures the camera matrix and lens distortion used by the
-pixel-to-bearing adapter. Calibration is tied to one camera mode, so the live
-tracker and calibration must both use 1280 x 720 unless a new calibration is
-recorded.
+## Accepted final-demo calibration
 
-## Print and verify the board
+The current physical-demo camera mode is **640 × 360**, with a requested 30 fps,
+selected by the name `HD Pro Webcam C920`. The accepted file is
+[`config/camera/c920_640x360_intrinsics.json`](../config/camera/c920_640x360_intrinsics.json):
+28 views, a 9 × 6 inner-corner board, measured 21 mm squares, and 0.1187 px RMS
+reprojection error. This supersedes early 1280 × 720 / 20 mm planning examples.
+Do not rescale a matrix or change a JSON image-size field to qualify another mode.
 
-Print `output/pdf/c920_checkerboard_9x6_20mm.pdf`, page 1 only, at **Actual
-Size / 100%** with every "fit" or scaling option disabled. The board has 9 x 6
-inner corners and 20 mm squares. Measure the 100 mm verification bar with a
-ruler; do not continue unless it is 100 mm to within normal printer/ruler
-tolerance. Keep the sheet flat on rigid cardboard or foam board.
+The calibration is already included for this rig. Recalibrate if camera mode,
+focus, lens configuration, or other relevant optical conditions change. Intrinsic
+calibration alone is not the camera-to-turret transform or optical-hit validation;
+see [POINTING_ALIGNMENT.md](POINTING_ALIGNMENT.md).
 
-## Capture views
+## Capture a new calibration
 
-Install the vision environment and start the interactive capture tool:
+Install the vision environment and use a new output path so the accepted file
+is not overwritten during an experiment:
 
 ```bash
 python -m pip install -e '.[vision,dev]'
-laser-turret-calibrate-camera \
-  --camera 0 --width 1280 --height 720 --fps 30 \
-  --output config/camera/c920_1280x720_intrinsics.json
-```
-
-Keep the C920 fixed. Hold the complete board in view and press `C` or Space to
-accept a detected pose. Press `U` to remove the most recent view and `Q` to
-calibrate. Capture at least 18 sharp, distinct views:
-
-- board centered, then near each edge and corner of the image;
-- close and far distances while every corner remains visible;
-- left/right and up/down tilts, not only front-facing views;
-- no repeated still poses, motion blur, glare, or bent paper.
-
-The command saves every accepted frame and session metadata under
-`runs/calibration/`. It writes the requested configuration file only when all
-quality gates pass: view count, reprojection error, frame coverage, distance
-variation, and pose diversity. A failed run leaves an `intrinsics_draft.json`
-with explicit `quality_failures`; it must not be used by the live simulator.
-
-## Acceptance and use
-
-The accepted JSON contains `measured: true`, the actual image size, camera
-matrix, distortion coefficients, per-view errors, coverage metrics, and the
-board geometry. Review the saved frames before committing the small JSON file;
-raw frame images remain local.
-
-Run the camera-to-MuJoCo path with the measured file:
-
-```bash
-python scripts/run_live_vision_sim.py \
-  --calibration config/camera/c920_1280x720_intrinsics.json
-```
-
-This calibrates camera intrinsics only. The camera-to-pan/tilt mechanical
-transform, joint zeros, directions, and limits are separate measurements before
-physical motion is enabled.
-
-## nikil-dev operator-armed experiment
-
-The December 22 connected C920 test found that 1280x720 capture fell back to
-10 fps, while 640x360 / 30 fps worked. config/live_turret.toml now requests the
-verified 640x360 mode. Use **640x360** for that experiment's accepted calibration:
-
-```bash
 laser-turret-calibrate-camera --camera-name "HD Pro Webcam C920" \
-  --width 640 --height 360 --fps 30 \
-  --output config/camera/c920_640x360_intrinsics.json
+  --width 640 --height 360 --fps 30 --square-mm 21 \
+  --output runs/calibration/new_c920_intrinsics.json
 ```
 
-This uses the same name-addressed NV12 backend as the agent. Verify the C920
-preview before capturing; the older --camera index path remains available.
-The board and quality gates above still apply. Do not reuse the 1280x720 matrix
-or merely change dimensions in its JSON. The existing main workflow is preserved.
+Set `--square-mm` to the actual measured square side of the board you use;
+21 mm describes the accepted session, not every board. A printed board must be
+flat and its printed scale verified. A tablet or second-laptop display must keep
+the whole board at fixed zoom and scale; measure its displayed squares and avoid
+reflections. Keep the C920 fixed while moving/tilting the board.
 
-A flat tablet or second-laptop display can show the checkerboard for this session.
-Show the whole board, keep its zoom fixed, and measure one square's displayed
-side. Pass that measured value with `--square-mm`; do not assume a screen
-reproduces the PDF's nominal 20 mm squares. Avoid reflections, bending, or
-changing the pattern size between views. Keep the C920 fixed while varying the
-board position, distance and angle. The same quality gates still apply.
+Press C or Space to accept a detected pose, U to remove a view, and Q to fit.
+Capture at least 18 sharp, distinct views: centre and edges, near and far, and
+substantial tilts. Do not substitute repeated front-facing views for coverage.
 
-If a session fails only a coverage/diversity check, preserve its useful views:
-pass `--resume-session runs/calibration/YOUR_SESSION` with the same named camera,
-resolution, board dimensions and measured square size. The tool verifies those
-settings, re-detects the stored corners and copies the frames into a new session.
-Add the missing poses and press Q; the full unchanged quality gates run again.
-The display shows captured-centre coverage versus the required X/Y spans.
+Sessions save accepted frames and metadata under ignored `runs/calibration/`.
+The output is accepted only when the unchanged view-count, reprojection,
+coverage, scale, and pose-diversity gates pass. A rejected draft includes
+`quality_failures`; do not mark it accepted manually. To continue an incomplete
+session, use `--resume-session runs/calibration/YOUR_SESSION` with matching camera,
+resolution, board dimensions, and measured square size. Settings are checked
+and corners are detected again before adding new views.
+
+## Use and interpretation
+
+Accepted JSON records image dimensions, camera matrix, distortion, per-view
+errors, coverage, and board geometry. Keep numeric results in Git; raw captures
+remain local. The final demo profile explicitly loads the accepted 640 × 360
+file. Earlier 1280 × 720 examples and provisional FOV previews are historical
+experiments, not interchangeable calibrations.
+
+For the camera-to-MuJoCo preview, use the measured file with
+`scripts/run_live_vision_sim.py --calibration PATH`. For physical conclusions,
+report checkerboard reprojection, effective pointing residuals, servo following
+error, and observed optical placement separately: they measure different things.

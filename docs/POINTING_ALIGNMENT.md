@@ -1,8 +1,27 @@
-# Pointing-alignment preparation
+# Effective pointing calibration
 
-The 28-view 640x360 C920 intrinsic calibration is accepted. Servo signs were
-operator-confirmed. Camera position is only a CAD/photo seed, and camera angles
-and beam alignment are still unqualified. The physical-mode gates remain closed.
+The current demo uses the versioned
+[`physical_demo.toml`](../config/camera/physical_demo.toml) and the accepted
+640 × 360 C920 intrinsics. Servo direction signs were operator-confirmed.
+
+The final effective transform uses two approximately 7 × 7 cm box-face scans at
+about 0.438 m and 0.331 m camera depth. Nine spots per depth fit the model; the
+tenth at each depth was held out. Fit RMS is 0.0724°, maximum 0.1604°, and the two
+held-out errors are 0.0354° and 0.0858°. Later repeated pulses passed central-region
+checks at two apple positions, followed by a full-duration learned-mode check.
+See [numeric observations](verification/pointing_repair_20261222.json) and
+[the report](report/CS520_Final_Report.pdf).
+
+This is an effective optical fit using approximate target dimensions, not an
+independent mechanical survey or proof of accuracy everywhere. The generic live
+profile remains separately gated; do not copy acceptance flags into an unmeasured
+setup. Changing mounts, target dimensions, or capture mode requires revalidation.
+
+## Historical plate-selection workflow
+
+The workflow below records the earlier 44 × 33.5 cm plate preparation. Its old
+pending-calibration statements describe that stage; the two-depth measurements
+above supersede them for the final supervised demo.
 
 ## Measure the stationary target plane
 

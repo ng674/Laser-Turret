@@ -1,3 +1,5 @@
+> **Historical baseline/fallback.** These instructions describe the original rule-based launcher and its machine-local profile. The current presentation uses the learned launcher and versioned calibration described in [LEARNED_WAIT_FIRE.md](LEARNED_WAIT_FIRE.md). Retain this file as baseline history, not current acceptance status.
+
 # Repeating static apple demo
 
 Launch `scripts/Static Apple Demo.command` from Finder, or run it in Terminal.

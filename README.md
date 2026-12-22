@@ -1,266 +1,138 @@
-# Laser Turret Research Platform
+# Camera-Guided Turret
 
-An open, work-in-progress robotics project for camera-based object detection,
-multi-object tracking, pan/tilt simulation, and eventual laser-free
-hardware-in-the-loop testing.
+**CS 520: Principles of AI · Rutgers University · December 2026**
+**Nikil Gokul (ng674) and Andy Chen (ac2155)**
 
-The project combines a Python perception stack with an OpenSCAD mechanical design
-and a planned MuJoCo digital twin. The immediate focus is reliable object tracking
-from recorded and live camera frames, followed by calibrated visual servoing in
-simulation.
+A fixed webcam detects an apple, two feedback servos aim a low-power laser,
+and a learned **WAIT/FIRE** agent decides when the object is stable enough for
+an activation. The final demonstration repeats a move–hold–activate cycle within
+one supervised session.
 
-> **Project status:** active development. The current repository includes live
-> and recorded tracking, a measured-intrinsics calibration workflow, an
-> articulated MuJoCo model, a bounded controller baseline, and complete V8
-> CAD/print handoff. Physical motion control remains disabled and under
-> development.
+## Final project report
 
-![V8 turret assembly preview](cad/turret_v8_K1Max/reference/V5_assembly.png)
+- **[Read the final report (PDF)](docs/report/CS520_Final_Report.pdf)**
+- [Download the Overleaf source package](docs/report/CS520_Overleaf_Source.zip)
+- [View the LaTeX source](docs/report/main.tex)
 
-## Agent experiment on nikil-dev — 2026-12-22
+The report documents the primary agent, hardware, calibration, training,
+physical observations, limitations, and separate PPO simulation experiments.
+It includes 11 figures and a reproducibility/evidence appendix.
 
-The abhi-dev PPO solution is merged into this experimental branch alongside the
-existing Q-learning/PID and physical bench tools. Main is preserved. Read
-[the integration assessment](docs/AGENT_INTEGRATION.md) for requirements coverage,
-measured results, limitations and the remaining physical calibration gates.
-[Live preview instructions](docs/LIVE_TURRET.md) and
-[simulation training instructions](docs/SKEET_PPO.md) describe the new entrypoint.
-The user subsequently requested an operator-armed learned firing extension.
-It is available only through explicit fire mode after measured camera/sign/beam
-alignment gates; vision and motors modes remain optical-output-free. See
-[the staged hardware test plan](docs/HARDWARE_TEST_PLAN.md).
+![Final supervised demonstration architecture](docs/images/system_architecture.png)
 
-## Current integration handoff — 2026-12-21
+## What the agent does
 
-Start new software work from `main`. The preserved local webcam/simulation
-preview changes and the partner's tabular Q-learning implementation are integrated.
-The next task is reproducible Q-learning training/evaluation and connecting a
-working C920 stream through the common simulated-controller interface. Read
-[`docs/QLEARNING_WEBCAM_HANDOFF.txt`](docs/QLEARNING_WEBCAM_HANDOFF.txt) and
-[`hardware/CURRENT_STATE.md`](hardware/CURRENT_STATE.md) before continuing.
+The final physical demo combines:
 
-Standalone servo and Pico bench work has progressed beyond the original
-procurement notes. It does not enable physical actuation from the vision pipeline.
-That December 21 handoff is historical; current hardware status is in
-`hardware/CURRENT_STATE.md`.
+1. **Perception:** pretrained YOLO-World finds the apple in the fixed C920 feed.
+2. **Aiming:** camera calibration and approximate object size give pan/tilt goals;
+   a bounded motor worker commands the ST3215-HS servos and reads their feedback.
+3. **Decision:** a shallow CART tree chooses WAIT or FIRE from recent wobble and
+   aligned dwell. It was trained through supervised imitation and is deterministic
+   at inference time.
+4. **Output:** independent readiness checks and a Raspberry Pi Pico control
+   a Pololu switch for up to two seconds. Loss, motion, faults, or operator exit
+   end the output.
 
-## Goals
+The physical demo uses geometric aiming plus the learned tree, **not PPO**.
+PPO tracking/firing policies and a tabular Q-learning baseline are separate
+simulation experiments. The project does not establish reliable tossed-object
+interception or unrestricted field-of-view coverage.
 
-- Detect approved objects in recorded or live camera frames.
-- Maintain stable identities through motion, noise, and short occlusions.
-- Estimate image-space position and velocity with uncertainty.
-- Convert calibrated image observations into pan/tilt bearings.
-- Test controllers against a reproducible two-axis MuJoCo digital twin.
-- Transfer validated behavior to a bounded, laser-free physical prototype.
-- Preserve experiment configuration, inputs, metrics, and timing for evaluation.
+## Results at the reported snapshot
 
-## Current capabilities
+| Experiment | Recorded result | What it establishes |
+| --- | --- | --- |
+| WAIT/FIRE imitation | 300 held-out synthetic episodes; 83,581 decisions; 100% teacher agreement | Fidelity to the generated teacher labels, not physical hit accuracy |
+| Estimated activation cycles | 512 starts and 313 full two-second completions for both teacher and learned model | Preserved baseline behavior on identical simulated traces |
+| Camera intrinsics | 28 checkerboard views at 640 × 360; 0.1187 px RMS | Accepted camera calibration in this capture mode |
+| Effective pointing fit | 18 fitting spots at two depths; 0.0724° RMS; two held-out errors of 0.0354° and 0.0858° | Local calibration consistency; approximate target dimensions remain provisional |
+| Physical optical checks | Repeated central-region hits at two apple positions; a learned-mode confirmation completed its two-second request | Local supervised operation, not a measured broad-volume hit rate |
+| PPO consideration | 86.0% simulated hits for PPO + PPO on 300 held-out tosses | Simulation performance only; active misses increased versus PPO + rule |
+| Software checks | 354 tests: 277 project, 62 bench, 15 Pico | Software/emulated verification, separate from physical evidence |
 
-- Typed `Detection` and `TrackSnapshot` data contracts.
-- Dependency-free constant-velocity Kalman filter.
-- Multi-object nearest-neighbor association with confirmation and expiry.
-- Synthetic tracking demo, including a missed-detection interval.
-- C920 live single-target CSRT tracking with recorded video and timestamped JSONL telemetry.
-- Conservative loss detection and automatic non-person target reacquisition.
-- Session-level drift labeling, feature export, and interpretable logistic-regression baseline.
-- Quality-gated C920 checkerboard intrinsic calibration.
-- Live camera-track-to-MuJoCo visual-servo integration with safe lost-target hold.
-- Unit tests for filter and track lifecycle behavior.
-- Versioned runtime and safety configuration.
-- Complete V8 OpenSCAD source, individual STL exports, print batches, references,
-  and validation reports.
-- Consolidated hardware, parts, and procurement context.
+The report and [numeric evidence](docs/verification/) retain interrupted attempts,
+stress-test failures, and unresolved temperature/supply telemetry anomalies.
 
-## System architecture
+## Start without hardware
 
-```text
-camera/video
-    |
-    v
-detector -> association + Kalman filtering -> confirmed tracks -> target policy
-                  |                                  |
-                  v                                  v
-            logs and metrics                camera calibration
-                                                     |
-                                                     v
-                                            desired pan/tilt bearing
-                                                     |
-                                    +----------------+----------------+
-                                    |                                 |
-                              fake/MuJoCo plant             disabled hardware path
-                                    |                                 |
-                                    +------------ telemetry ----------+
-```
-
-Perception, calibration, control, simulation, and hardware adapters are separate
-layers connected by timestamped interfaces. See
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and
-[`docs/INTERFACES.md`](docs/INTERFACES.md) for coordinate and message contracts.
-
-## Quick start
-
-Requirements:
-
-- Git
-- Python 3.11 or newer
-- `make`
-
-Clone and run the dependency-free baseline:
+The dependency-free baseline runs on Python 3.11+:
 
 ```bash
 git clone https://github.com/ng674/Laser-Turret.git
 cd Laser-Turret
-
-make test
 make demo
 ```
 
-The demo prints one tracked object's filtered position, velocity, confirmation
-state, and missed-frame count.
-
-### Optional development environments
-
-Create a virtual environment:
+For the learned-model experiment and the full test suite:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip setuptools wheel
+python -m pip install -e '.[vision,sim,rl,yolo_world,dev]'
+python scripts/train_wait_fire.py
+make check
 ```
 
-Install only the components needed for your task:
+Training generates angular trajectories and never opens the camera, motors, or
+Pico. To reproduce the reported artifact exactly, retain its saved configuration,
+seeds, and environment; the generated-data metrics are not a camera benchmark.
+See [learned WAIT/FIRE documentation](docs/LEARNED_WAIT_FIRE.md).
 
-```bash
-# OpenCV and NumPy
-python -m pip install -e '.[vision,dev]'
+For camera perception and the experimental live runtime, follow
+[the live-runtime guide](docs/LIVE_TURRET.md). The `yolo_world` extra above
+includes the pinned text-encoder dependency.
+The tested macOS dependency snapshot is in
+[requirements/agent-macos-tested.txt](requirements/agent-macos-tested.txt).
 
-# MuJoCo and Gymnasium
-python -m pip install -e '.[sim,dev]'
+## Physical demonstration
 
-# PyTorch and Torchvision experiments
-python -m pip install -e '.[ml,dev]'
-```
+The configured presentation entry point is
+[`scripts/Learned Apple Demo.command`](scripts/Learned%20Apple%20Demo.command).
+It loads the accepted tree and the versioned
+[physical-demo profile](config/camera/physical_demo.toml), opens a fullscreen
+preview, and repeats until Q, a fault, or its session budget ends.
 
-Simulation dependencies can also be installed and verified with:
+This launcher is specific to the assembled rig, calibrated camera mode, saved
+homes, wiring, and explicit USB paths. It operates real hardware; it is not the
+quick start for a new installation. Read the [current hardware state](hardware/CURRENT_STATE.md)
+and [demo behavior](docs/LEARNED_WAIT_FIRE.md) first. Generic defaults remain
+vision-only and do not silently adopt the demonstration profile.
 
-```bash
-make setup-sim
-make check-sim
-```
+Pan is ID 2 (home 1869, encoder bounds 1414–2324); tilt is ID 1 (home 1712,
+bounds 1428–1996). The motor lease is 300 ms and the Pico heartbeat is 250 ms.
+The normal pulse command retains its 100 ms cap; the separately armed supervised
+continuous mode supports the demo's two-second interval. Thermal, voltage,
+travel, and stale-input cutoffs remain enabled.
 
-For the next measured camera-to-simulation increment, print the included C920
-checkerboard and follow [`docs/CAMERA_CALIBRATION.md`](docs/CAMERA_CALIBRATION.md).
+## Repository guide
 
-## Repository layout
-
-```text
-.
-├── src/laser_turret/       Python package
-│   ├── detection/          Frame sources and detector adapters
-│   ├── tracking/           Association and state estimation
-│   ├── evaluation/         Replay and perception metrics
-│   ├── control/            Bounded controller implementations
-│   └── simulation/         Fake-plant and MuJoCo adapters
-├── tests/                  Unit and integration fixtures
-├── config/                 Versioned runtime defaults
-├── data/                   Dataset manifests and local data layout
-├── simulation/             MJCF, simplified assets, and scenarios
-├── cad/turret_v8_K1Max/    OpenSCAD, STL, 3MF, and validation package
-├── hardware/               Parts ledger and procurement context
-├── docs/                   Architecture, interfaces, roadmap, and course map
-├── scripts/                Environment setup and verification
-├── models/                 Local model weights (not committed)
-└── runs/                   Local experiment output (not committed)
-```
-
-## Mechanical design
-
-The current mechanical source of truth is
-[`cad/turret_v8_K1Max/cad/main.scad`](cad/turret_v8_K1Max/cad/main.scad). It
-models the foundation, pan carrier, tilt head, separate camera mount, electronics
-tray, and provisional servo interfaces.
-
-The print package contains two K1 Max print batches plus individual backup STLs.
-Mechanical dimensions, servo/horn interfaces, joint limits, mass properties, and
-camera extrinsics remain provisional until delivered components are measured.
-Grouped print meshes should not be used directly as articulated simulation bodies.
-
-See [`cad/README.md`](cad/README.md) and
-[`cad/turret_v8_K1Max/START_HERE.md`](cad/turret_v8_K1Max/START_HERE.md).
-
-## Hardware context
-
-The repository includes a parts ledger, procurement review, and original parts
-worksheet under [`hardware/`](hardware/). These files document current selections
-and unresolved interfaces; they are not a checkout-ready or physically qualified
-bill of materials.
-
-The first physical milestone is intentionally laser-free: camera, clamped
-structure, servos, controller, feedback logging, independent stop controls, and
-an LED dummy or screen reticle.
-
-## Roadmap
-
-1. Recorded-video detector and evaluation pipeline.
-2. Robust multi-object tracking and loss/reacquisition metrics.
-3. Camera intrinsics and camera-to-joint calibration.
-4. Dependency-free two-axis plant and deterministic controller baseline.
-5. CAD-derived MuJoCo model with randomized dynamics.
-6. Simulation comparison of deterministic and learned policies.
-7. Laser-free hardware-in-the-loop validation.
-
-The detailed milestones and acceptance gates are in
-[`docs/ROADMAP.md`](docs/ROADMAP.md).
-
-## Evaluation
-
-Implemented perception evaluation includes sample rate, processing latency,
-center error, bounding-box IoU, jitter, loss, and reacquisition timing. The drift
-classifier pipeline reports confusion counts, precision, recall, accuracy, and
-F1 on whole-session splits. Additional planned perception metrics include
-identity switches and fragmentation. Simulation metrics include pointing error,
-overshoot, settling time, limit violations, control effort, and target-loss behavior.
-
-Recordings are split by session rather than adjacent frames to avoid data leakage.
-Raw recordings, trained weights, and generated run output remain outside Git;
-manifests and small deterministic fixtures are versioned.
-
-## Safety and scope
-
-- Default operating modes are `VISION_ONLY`, `SIMULATION`, and
-  `HARDWARE_DISABLED`.
-- People and faces are not eligible target classes.
-- Perception code cannot directly issue motor commands.
-- Stale, invalid, low-confidence, or lost targets produce `HOLD` or disabled
-  output rather than continued prediction-driven motion.
-- Physical motion requires conservative joint/rate limits, a clamped base,
-  manual enable, and an independent stop.
-- Physical optical output requires explicit fire-mode opt-in and manual arming;
-  default modes do not connect an optical source. See docs/LIVE_TURRET.md.
+| Location | Contents |
+| --- | --- |
+| [`src/laser_turret/`](src/laser_turret/) | Perception, tracking, calibration, controllers, simulation, hardware adapters, and learned agent |
+| [`tests/`](tests/) | Unit and integration checks |
+| [`config/`](config/) | Runtime profiles, accepted camera calibration, and WAIT/FIRE model |
+| [`models/skeet_ppo/`](models/skeet_ppo/) | Versioned PPO policy bundle and original training history |
+| [`hardware/`](hardware/) | Delivered configuration, firmware, bench tools, and selected evidence |
+| [`cad/turret_v8_K1Max/`](cad/turret_v8_K1Max/) | OpenSCAD design, print exports, and clearance checks |
+| [`docs/report/`](docs/report/) | Final PDF, editable source, and Overleaf package |
+| [`docs/verification/`](docs/verification/) | Reviewed numeric experiment records |
+| [`runs/`](runs/) | Ignored machine-local run output and raw captures |
 
 ## Documentation
 
-- [Project architecture](docs/ARCHITECTURE.md)
-- [Software and hardware interfaces](docs/INTERFACES.md)
-- [C920 camera calibration](docs/CAMERA_CALIBRATION.md)
-- [YOLO-World offline perception study](docs/YOLO_WORLD_PERCEPTION.md)
-- [Incremental roadmap](docs/ROADMAP.md)
-- [CS 530 technique map](docs/COURSE_MAP.md)
-- [Project context](docs/PROJECT_CONTEXT.md)
-- [CAD overview](cad/README.md)
-- [Hardware and parts context](hardware/README.md)
+- [Current project context](docs/PROJECT_CONTEXT.md)
+- [System architecture](docs/ARCHITECTURE.md) and [interface contracts](docs/INTERFACES.md)
+- [Learned WAIT/FIRE model](docs/LEARNED_WAIT_FIRE.md)
+- [Pointing calibration](docs/POINTING_ALIGNMENT.md) and [camera calibration](docs/CAMERA_CALIBRATION.md)
+- [PPO simulation](docs/SKEET_PPO.md) and [offline perception study](docs/YOLO_WORLD_PERCEPTION.md)
+- [Course/project map](docs/COURSE_MAP.md) and [next evaluations](docs/ROADMAP.md)
+- [CAD handoff](cad/turret_v8_K1Max/START_HERE.md)
 - [Contribution guidelines](CONTRIBUTING.md)
 
-## Contributing
-
-Run the repository checks before opening a pull request:
-
-```bash
-make check
-git status --short
-```
-
-Keep changes focused, add tests for behavioral changes, document provisional
-physical values explicitly, and avoid committing recordings, generated runs, or
-model weights. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the branch and review
-workflow.
+Older integration and procurement documents are historical records, not the
+current demo's operating instructions. The report describes code snapshot
+[`f061350`](https://github.com/ng674/Laser-Turret/tree/f0613508011404fa1e21c994b8ae06da044795fd).
+Raw recordings, local detector caches, and personal checkpoints are excluded
+from Git. Selected report photographs and reviewed policy/evaluation artifacts
+are deliberately included.

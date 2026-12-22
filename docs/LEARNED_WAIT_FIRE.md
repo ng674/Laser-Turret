@@ -63,8 +63,9 @@ The original default launcher is unchanged. For the exact saved pre-experiment
 script, use `scripts/Working Demo Checkpoint.command`. The pushed Git checkpoint
 is `working-static-demo-20261222` / `3cb50c1`; machine-local calibration/runtime
 files are also archived under `local_checkpoints/working-static-demo-20261222`.
-Main has not been modified. The physical multi-position test remains the final
-check: simulated imitation agreement cannot guarantee the next hardware result.
+The original experiment preserved main; the user subsequently synchronized
+`main` and `nikil-dev` at `f061350`. Later physical checks are recorded below;
+simulated imitation agreement alone cannot guarantee another hardware result.
 
 
 ## First physical learned-mode test — 2026-12-22

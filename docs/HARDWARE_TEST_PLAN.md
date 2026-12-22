@@ -1,3 +1,5 @@
+> **Historical staged test plan.** Dated results below describe their collection time. Current accepted calibration, directions, learned-mode optical checks, and remaining limits are summarized in [hardware/CURRENT_STATE.md](../hardware/CURRENT_STATE.md) and [the final report](report/CS520_Final_Report.pdf).
+
 # Connected build: staged acceptance tests
 
 The baseline experiment was pushed to origin/nikil-dev at **34b6ae1** before

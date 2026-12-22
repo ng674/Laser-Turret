@@ -1,7 +1,4 @@
-> Historical abhi-dev handoff. The integrated nikil-dev state and current rules
-> are in [AGENT_INTEGRATION.md](AGENT_INTEGRATION.md), [LIVE_TURRET.md](LIVE_TURRET.md)
-> and [hardware/CURRENT_STATE.md](../hardware/CURRENT_STATE.md). Legacy physical
-> fire-mode instructions below are superseded: the new runtime has no optical output.
+> **Historical abhi-dev handoff.** Branch/scope/status claims below describe the early integration. Current state is [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [hardware/CURRENT_STATE.md](../hardware/CURRENT_STATE.md), and [the final report](report/CS520_Final_Report.pdf).
 
 # Codex handoff: abhi-dev working tree, 2026-12-22
 
@@ -41,9 +38,9 @@ This is a CS 530 (intro to AI) graduate project. The user wants:
   hardware gates are met.
 
 The user also wants the turret to pulse its light source at the target
-automatically. 
+automatically.
 Partial code for it exists untracked in the tree (section 3.3). Extend it,
-wire it up, run it and be ready to test it against hardware. 
+wire it up, run it and be ready to test it against hardware.
 
 ## 3. Current state
 

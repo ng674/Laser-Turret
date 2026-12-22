@@ -1,3 +1,5 @@
+> **Scope: generic experimental PPO/PID runtime.** The final class demonstration instead uses [Learned Apple Demo.command](../scripts/Learned%20Apple%20Demo.command), geometric aim, and a supervised WAIT/FIRE tree. Some status paragraphs below record earlier integration gates; use [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for current results. The generic default profile remains distinct from the locally validated demo profile.
+
 # Experimental agent runtime
 
 This is the `nikil-dev` PPO/PID experiment. The existing CSRT and manual bench

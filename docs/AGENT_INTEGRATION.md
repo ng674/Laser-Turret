@@ -1,3 +1,5 @@
+> **Historical integration assessment.** This records the initial PPO merge and its gates. For the final WAIT/FIRE demonstration, current physical evidence, and synchronized branches, use [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [LEARNED_WAIT_FIRE.md](LEARNED_WAIT_FIRE.md), and [the final report](report/CS520_Final_Report.pdf).
+
 > Snapshot of the original integration pushed as `34b6ae1`. After this push,
 > the user explicitly requested operator-armed learned firing. The current
 > [LIVE_TURRET.md](LIVE_TURRET.md) and [HARDWARE_TEST_PLAN.md](HARDWARE_TEST_PLAN.md)

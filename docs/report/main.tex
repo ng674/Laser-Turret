@@ -1,0 +1,436 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\definecolor{reportblue}{HTML}{25618A}
+\hypersetup{colorlinks=true,linkcolor=reportblue,citecolor=reportblue,urlcolor=reportblue,
+ pdftitle={A Camera-Guided Pan/Tilt System with a Learned WAIT/FIRE Agent},pdfauthor={Nikil Gokul and Andy Chen}}
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.25em}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\widowpenalty=10000
+\clubpenalty=10000
+\renewcommand{\arraystretch}{1.15}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small CS 520: Principles of AI}
+\fancyhead[R]{\small Camera-Guided WAIT/FIRE Agent}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{5}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{18pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\newcommand{\WAIT}{\textsc{Wait}}
+\newcommand{\FIRE}{\textsc{Fire}}
+\newcommand{\repo}{\url{https://github.com/ng674/Laser-Turret}}
+\title{A Camera-Guided Pan/Tilt System with a Learned\texorpdfstring{\\}{ }WAIT/FIRE Agent\\[0.4em]
+\large Design, Calibration, Simulation, and Physical Demonstration}
+\author{Nikil Gokul (ng674) \quad Andy Chen (ac2155)\\Rutgers University\\CS 520: Principles of AI}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We built a two-axis system that detects an apple, aims a low-power laser toward it, and decides when the target is stable enough for activation. The final physical demonstration combines pretrained YOLO-World detection, calibrated geometry, feedback-enabled servos, and a deterministic WAIT/FIRE decision tree learned through supervised imitation. Independent software and microcontroller checks retain authority over its FIRE proposals. Across 300 held-out synthetic handheld episodes, the tree matched its teacher on all 83,581 decisions and preserved 512 estimated starts and 313 estimated full two-second completions. These are imitation results, not physical hit rates. A two-depth pointing fit achieved $0.0724^\circ$ training RMS residual, with held-out residuals of $0.0354^\circ$ and $0.0858^\circ$. Subsequent checks placed spots on apples at two positions, and a learned-mode confirmation completed an approximately two-second activation. PPO was evaluated separately in moving-target simulation. The principal result is an interpretable perception-to-action agent for a supervised move--hold--activate task; reliable tossed-object interception is not established.
+\end{abstract}
+\noindent\textbf{Code and evidence:} \repo\\
+\textbf{Reported snapshot:} \href{https://github.com/ng674/Laser-Turret/tree/f0613508011404fa1e21c994b8ae06da044795fd}{commit \texttt{f061350}}; pushed to \texttt{main} and \texttt{nikil-dev} on December 22, 2026.
+
+\section{Introduction and Problem Formulation}
+Detecting an object is not enough to point a separate actuator toward it. The camera and laser occupy different positions, observations are noisy, and motors take time to respond. Our project connects these components in a physical loop: a person holds an apple, pauses, and moves it to another position; the system aims in pan and tilt, waits through substantial motion, and activates for up to two seconds when alignment and stability hold. Small hand tremors should be tolerated, while target loss or excessive motion ends output.
+
+Our central question is whether a small, inspectable learned model can preserve a working controller's activation behavior. We separate \emph{where to aim}, handled by calibrated geometry and bounded feedback, from \emph{when to activate}, handled by the binary WAIT/FIRE agent. Visual servoing and pretrained detection provide established foundations \cite{visualservo,yoloworld}; the contribution is their measured integration, not a new detector or a claim of outperforming the teacher. Earlier Q-learning and PPO experiments addressed moving targets and are reported separately from the final held-apple demonstration.
+
+\section{System Design and Physical Build}
+\subsection{The perception-to-action pipeline}
+Figure~\ref{fig:architecture} summarizes the final supervised demonstration. The computer reads the fixed Logitech camera, detects an apple, estimates its location, and sends angular goals to a separate motor worker. Position feedback returns from both servos. A short history of target bearings and alignment measurements supplies the WAIT/FIRE agent. A FIRE proposal does not bypass the existing readiness checks; the host requests output from the Pico only when both agree.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{architecture.pdf}
+\caption{Final physical demonstration architecture. The learned tree proposes WAIT or FIRE; independent gates and the Pico determine whether an output request is executed. The cutoff uses a separate microcontroller and USB connection, but it is now \emph{software-connected} to the supervised demonstration. This differs from the isolated manual-only cutoff in earlier project versions.}
+\label{fig:architecture}
+\end{figure}
+
+The camera is fixed beside the moving laser head, reducing moving mass and avoiding a rotating webcam cable. The lower servo controls pan and the upper servo tilt. Their displacement from the camera creates parallax, so the camera image centre cannot be used directly as a motor goal.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}\toprule
+Label & Component & Function in the assembled system\\\midrule
+--- & Logitech C920/C920S & Fixed reference camera; final calibrated mode is $640\times360$ at a requested 30 fps.\\
+E4/E5 & Two Waveshare ST3215-HS servos & Pan and tilt actuation with serial position feedback; 4096 encoder steps per revolution.\\
+E7 & Bus Servo Adapter A & USB-to-serial interface between computer and the daisy-chained servos.\\
+E6 & Raspberry Pi Pico (RP2040) & Executes cutoff commands and enforces output duration and heartbeat limits.\\
+E1 & Pololu \#2810 LV switch & Switches the low-voltage optical-module supply under Pico control.\\
+E15 & Physical rocker switch & Manual interruption of the optical supply.\\
+E17 & VLM-650-01 LPO laser & Low-power visible indicator; purchased as a 650 nm Class 1 module rated below 0.39 mW.\\
+E2/E3 & 12 V/5 A and 5 V/4 A supplies & Separate servo power and optical/switch power rails; the ratings are supply capabilities, not measured continuous consumption.\\
+--- & Printed frame and mounting hardware & Fixed base, electronics support, camera mount, servo brackets, head, spacers, and fasteners.\\\bottomrule
+\end{tabularx}
+\caption{Principal components. The desktop computer runs perception and decision software; the Pico is the output controller, not the machine running YOLO or the learned tree.}
+\label{tab:hardware}
+\end{table}
+
+\subsection{Printed structure and assembly constraints}
+The OpenSCAD frame was revised during assembly and printed on a Creality K1 Max filament printer. A unified foundation and separately selectable parts simplified replacement of failed prints. The archive contains a 14-part printable arrangement and 20 recorded CAD clearance-check instances; physical assembly still required confirming fastener fit, horn clearance, and cable routing.
+
+The final encoder bounds are pan ID 2, home 1869, range 1414--2324, and tilt ID 1, home 1712, range 1428--1996: approximately $\pm40^\circ$ pan and $\pm25^\circ$ tilt. Positive pan was physically verified to turn right and positive tilt upward. The upper servo cable moves with pan, making cable clearance part of the travel checks. Full camera-field coverage is not implied by these bounds; reachability also depends on target depth and camera offset.
+
+\begin{figure}[htbp]
+\centering\includegraphics[height=3.0in,keepaspectratio]{assembled_hardware.jpg}
+\caption{Assembled prototype photographed during integration. The fixed webcam is beside the two-axis head; the Pico, breadboard wiring, connectors, and bus adapter sit on the base. This photograph documents the build arrangement, not an independent inspection of electrical correctness.}
+\label{fig:hardware}
+\end{figure}
+
+\subsection{Motor control and output control}
+The host converts joint goals into encoder ticks using
+\begin{equation}
+ n_i = \operatorname{clip}\!\left(\operatorname{round}\left[n_{0,i}+
+ s_i\frac{4096}{2\pi}\theta_i\right],n_{\min,i},n_{\max,i}\right),
+\end{equation}
+where $n_{0,i}$ is the saved home and $s_i$ is the verified direction sign. A separate motor process applies bounded commands and reads actual positions, voltage, status, and temperature. Its command lease expires within 300 ms if valid host commands cease. The final apple script requests a 400-step/s limit, approximately $35.2^\circ$/s, with acceleration limiting in the motor worker. This is distinct from the faster bench trajectory experiments discussed later.
+
+The Pico runs the \texttt{pico-cutoff-1} protocol. Normal \texttt{PULSE} requests remain capped at 100 ms. A separately armed supervised mode accepts a bounded continuous interval of up to 5000 ms; the final demo requests 2000 ms. It requires a distinct \texttt{ARM\_MANUAL} command, cannot extend an already active interval, and retains the 250 ms heartbeat cutoff. The host sends heartbeats during the interval and requests OFF on completion, target loss, misalignment, operator exit, or a fault. There is no independent optical-power sensor: a successful GPIO command or timeout is not, by itself, proof of a visible hit.
+
+\section{Perception and Geometric Aiming}
+\subsection{Object detection and temporal measurements}
+The pretrained YOLO-World detector \cite{yoloworld} uses the prompt \texttt{apple}; we did not train an apple detector from scratch. The final script requires exactly one apple with confidence at least 0.25, a complete box inside the image, and an observation no older than 150 ms. A clipped box is rejected because its apparent size would give an incorrect range estimate. The repository's CSRT, Kalman-filter, and drift-classification tools are separate paths: the final demonstration uses direct YOLO detections and a short angular history, not the PPO tracker or full simulation estimator.
+
+A 0.35 s rolling angular history requires at least six samples and 0.28 s coverage. Once stable, its mean becomes the aim goal, reducing visible chasing of hand tremor. Servo feedback determines whether the head has reached the target bearing.
+
+\subsection{From image coordinates to motor goals}
+The C920 was calibrated at the exact $640\times360$ mode used in the final demo, following planar-checkerboard calibration principles \cite{zhang}. The accepted calibration uses 28 views of a $9\times6$ inner-corner board with 21 mm squares. The RMS reprojection error is 0.1187 pixels. The measured intrinsic matrix is
+\begin{equation}
+ K=\begin{bmatrix}
+487.0792 & 0 & 316.9926\\
+0 & 486.8749 & 172.1995\\
+0 & 0 & 1
+\end{bmatrix}.
+\end{equation}
+The stored distortion coefficients are approximately
+$(0.05095,-0.18006,0.001429,0.000987,0.15673)$ in OpenCV order. Reprojection error measures checkerboard consistency in the camera, not laser accuracy.
+
+Let $(u,v)$ be the undistorted box centre, let $d=\min(w,h)$ be its smaller apparent dimension, and let $D=0.075$ m be the apple's approximate measured width. The implementation estimates optical-axis depth as
+\begin{equation}
+ \widehat Z=\frac{f_xD}{d},\qquad
+ \mathbf r=\mathbf f+\frac{u-c_x}{f_x}\mathbf r_c-
+ \frac{v-c_y}{f_y}\mathbf u_c,
+ \qquad \widehat{\mathbf p}=\mathbf t+\widehat Z\mathbf r.
+ \label{eq:geometry}
+\end{equation}
+Here $\mathbf t$ is the camera offset in the turret frame, and $\mathbf f$, $\mathbf r_c$, and $\mathbf u_c$ are its forward, right, and up basis vectors. The minus sign accounts for image coordinates increasing downward. The turret frame uses $x$ forward at home, $y$ right, and $z$ up. The requested angles are
+\begin{equation}
+ \theta_{\mathrm{pan}}=\operatorname{atan2}(\widehat p_y,\widehat p_x),\qquad
+ \theta_{\mathrm{tilt}}=\operatorname{atan2}\!\left(\widehat p_z,
+ \sqrt{\widehat p_x^2+\widehat p_y^2}\right).
+\end{equation}
+This known-size monocular estimate is sensitive to apple shape, orientation, and box variation. The nominal pixel/size-noise covariance supports diagnostics but does not capture all systematic errors.
+
+\subsection{Distance-dependent alignment allowance}
+A fixed angular tolerance is inappropriate across all distances: the same angular error covers more physical space farther away. The demo uses the estimated apple radius and reserves a margin for calibration residuals:
+\begin{equation}
+ \epsilon(\widehat r)=\max\!\left(0,\min\!\left[1.5^\circ,
+ \frac{1}{2}\arcsin\!\left(\min\left[1,\frac{0.0375}{\widehat r}\right]\right)
+ -0.25^\circ\right]\right),
+ \label{eq:tolerance}
+\end{equation}
+with all calculations performed in radians. Both recent target spread and joint alignment are compared with this allowance. It permits bounded wobble while retaining a smaller tolerance at greater range. Its practical effectiveness still depends on the correctness of Equation~\ref{eq:geometry}.
+
+\section{The Primary Agent: Learned WAIT/FIRE Decisions}
+\subsection{Agent definition and task environment}
+The agent maps perception/history features to $\mathcal A=\{\WAIT,\FIRE\}$, requesting activation when the apple is sufficiently stable and aligned. It is reactive with short-term history supplied by feature extraction, rather than a search-based planner. \emph{Deterministic} describes inference: identical valid inputs yield the same action. Its thresholds are learned by a CART-style supervised imitation procedure \cite{cart}, not by PPO, Q-learning, or online reward optimization.
+
+\subsection{Features and the fitted policy}
+The model receives eight features, summarized in Table~\ref{tab:features}. Let $e$ be the maximum absolute pan/tilt alignment error, $S$ the largest peak-to-peak bearing spread across either axis in the history, and $\epsilon$ the current allowance. Two normalized features are
+\begin{equation}
+ a=\frac{e}{\epsilon},\qquad w=\frac{S}{\epsilon}.
+\end{equation}
+Normalization makes a unit value mean ``at the current allowed boundary'' rather than a fixed number of degrees.
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}\toprule
+Feature & Meaning\\\midrule
+Alignment ratio & Maximum joint angular error divided by $\epsilon$.\\
+Wobble ratio & Maximum recent per-axis peak-to-peak target spread divided by $\epsilon$.\\
+Aligned dwell & Continuous time for which the joint error has remained within allowance.\\
+History coverage & Time between the oldest and newest retained observations.\\
+Sample count & Number of retained angular observations.\\
+Detection confidence & Current apple confidence from YOLO-World.\\
+Angular speed & Norm of net bearing change divided by history duration, in degrees/s; not total path length.\\
+Uncertainty ratio & Estimated 3D uncertainty scale divided by the nominal 0.0375 m apple radius.\\\bottomrule
+\end{tabularx}
+\caption{Input features shared by synthetic training and physical inference. The fitted tree selected only wobble ratio and aligned dwell. Other inputs remain available and several are checked independently.}
+\label{tab:features}
+\end{table}
+
+The fitted tree has two split nodes and three leaves (Figure~\ref{fig:tree}). It proposes FIRE for $w\leq1.0000035$ and aligned dwell above approximately 0.35003 s; otherwise it proposes WAIT. The small offsets arise from data-derived split midpoints, not physical measurement precision. A threshold of 1.0 admits only the pure FIRE leaf; its label fraction is not a calibrated probability of hitting the apple.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.95\linewidth]{decision_tree.pdf}
+\caption{The complete fitted WAIT/FIRE tree. Its simplicity is a result, not an omitted neural network. The teacher's behavior is largely captured by wobble and dwell on the generated data. A FIRE leaf proposes an action; it does not directly energize the laser.}
+\label{fig:tree}
+\end{figure}
+
+\subsection{Learning objective and independent execution gates}
+For each candidate binary split, the implementation minimizes the weighted child Gini impurity,
+\begin{equation}
+ \frac{|L|}{|S|}\,2p_L(1-p_L)+\frac{|R|}{|S|}\,2p_R(1-p_R),
+\end{equation}
+where $p_L$ and $p_R$ are the FIRE-label proportions. Training permits a maximum depth of eight and a minimum leaf size of 12, but the data require only the depth-two tree above.
+
+The output start condition is
+\begin{equation}
+ \text{activate}_t = \mathbb{1}\{\pi_\phi(\mathbf x_t)=\FIRE\}
+ \;\land\;G_t\;\land\;M_t,
+ \label{eq:gate}
+\end{equation}
+where $G_t$ requires a complete, confident, fresh target, reachable goals, sufficient history, bounded wobble, and aligned dwell; $M_t$ represents session and physical-output permission. Device preflight, telemetry, motor lease, and Pico checks remain in force. Invalid model features yield WAIT, and FIRE cannot relax a failed gate.
+
+After activation, a change of at least $3^\circ$ in requested pan or tilt is required before another position's attempt. During the interval the joints hold position while observations continue. Motion outside alignment, clipping, or lost/stale detections end output early. Thus the demonstrated cycle is move--pause--activate, rather than continuous firing during pursuit.
+
+Only apples are target candidates, but the supervised handheld mode has no independent hand/person veto. It is explicitly operator-started and supervised, distinct from generic runtime modes; its interlocks are prototype safeguards rather than safety certification.
+
+\section{Training Protocol and Synthetic Evaluation}
+\subsection{Data generation and split discipline}
+We generated ten-second angular episodes in six scenario families: steady holding, hand tremor, relocation followed by holding, continuous sweeping, near-limit targets, and occlusion with noise. Each family changes the conditions under which the system should wait or become ready. The generator varies frame rate (20--35 Hz), distance (0.35--1.3 m), observation noise, delay (zero to two frames), actuator lag (0.03--0.11 s), rate limits (30--50$^\circ$/s), and acceleration limits (3--7 rad/s$^2$). These are provisional models, not an identified physical digital twin or rendered YOLO camera images.
+
+The teacher labels a sample FIRE only if the target is usable, $a\leq1$, $w\leq1$, aligned dwell is at least 0.35 s, history coverage is at least 0.28 s, and at least six samples are present. It labels all other samples WAIT. Thus, labels express the behavior we chose to preserve, not independently annotated ideal firing times or verified optical hits.
+
+\begin{table}[htbp]\centering
+\begin{tabular}{@{}lrrl@{}}\toprule
+Split & Episodes & Decisions & Episode seeds\\\midrule
+Training & 240 & 65,527 & 530--769\\
+Validation & 80 & 22,781 & 10530--10609\\
+Held-out test & 300 & 83,581 & 30530--30829\\\bottomrule
+\end{tabular}
+\caption{Whole-episode splits for the WAIT/FIRE imitation experiment. Validation selects the FIRE threshold. The test split is reserved for reporting. Adjacent samples within an episode are correlated.}
+\label{tab:splits}
+\end{table}
+
+Whole-episode splitting avoids direct adjacent-frame leakage, although every split uses the same teacher and generator. Figure~\ref{fig:trace} shows one held-out trace; the shaded relocation interval changes both target motion and joint following error.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.93\linewidth]{generated_trace.pdf}
+\caption{One held-out synthetic hand-tremor episode (seed 30531), generated from the saved evaluation code. Top: target and simulated joint pan. Middle: normalized recent wobble. Bottom: the model's FIRE/WAIT proposal, which agrees with the teacher on this episode. The shaded interval is the generated relocation. This is a simulation trace, not a physical recording or an optical-output waveform.}
+\label{fig:trace}
+\end{figure}
+
+\subsection{Evaluation criteria}
+Classification measures agreement with the teacher, FIRE precision/recall, and false-FIRE rate. A separate cycle estimator applies proposed starts to identical generated trajectories and estimates whether a two-second interval survives the movement/visibility cutoffs. An early-ended interval still counts as a start.
+
+Acceptance requires $\geq99.5\%$ FIRE precision, $\geq98\%$ recall, $\leq0.1\%$ false-FIRE rate, no missed baseline positions, $\leq150$ ms 95th-percentile extra start delay, and $\geq95\%$ of baseline estimated completions. These assess preservation of behavior, not teacher optimality.
+
+\subsection{Results and interpretation}
+The accepted tree matched the teacher on all 83,581 held-out decisions: 43,291 FIRE labels and 40,290 WAIT labels, with zero false-FIRE and zero missed-FIRE labels. Its precision, recall, and agreement are therefore 100\% \emph{relative to the synthetic teacher}. Figure~\ref{fig:scenarios} shows the different action distributions across scenario families; matching the teacher is not achieved by always taking one action.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.97\linewidth]{scenario_results.pdf}
+\caption{Held-out WAIT/FIRE classification by scenario, 50 episodes per family and 300 total. Each segment denotes an exact teacher/model match. Continuous sweeps mostly produce WAIT, while steady and relocation/hold cases permit more FIRE decisions. Sample counts are decisions, not independent physical trials.}
+\label{fig:scenarios}
+\end{figure}
+
+\begin{table}[htbp]\centering
+\begin{tabular}{@{}lrr@{}}\toprule
+Held-out cycle estimate & Teacher & Learned + gates\\\midrule
+Activation starts & 512 & 512\\
+Estimated full two-second completions & 313 & 313\\
+Missed baseline positions & --- & 0\\
+Median / 95th-percentile extra delay & --- & 0 / 0 ms\\\bottomrule
+\end{tabular}
+\caption{Cycle estimates on identical generated traces. The 199 starts without a full two-second completion remain part of the result; the model does not remove motion, occlusion, or episode-boundary cutoffs.}
+\label{tab:cycles}
+\end{table}
+
+Perfect agreement is plausible because a small tree can express the teacher's simple rule and generated features are dependent: sustained dwell already implies recent alignment. This demonstrates behavioral compression on the sampled distribution, not improved decisions, independent frame trials, or perfect physical accuracy.
+
+\section{Calibration Repair and Physical Validation}
+\subsection{Why an accurate decision can still aim incorrectly}
+Correct FIRE timing cannot compensate for biased aiming geometry. During integration, spots became misplaced at other positions after an earlier successful local demo. Version comparison showed that the intervening extension changed session limits, not aiming, homes, or the learned model. A fixed angular correction helped one position but failed to generalize across distance.
+
+We refitted the effective pointing transform with a flat, approximately $70\times70$ mm box face at depths of 0.438 m and 0.331 m. Each depth supplied ten observed spots and settled measured joint angles: nine for fitting and one held out. Image spots were mapped onto the selected plane. Forward/backward KLT with spatial-consensus, reprojection, and near-static checks supported the small textured target when SIFT supplied too few matches.
+
+The resulting effective offset was $(0.0103,-0.1373,0.0464)$ m, with yaw $0.1592^\circ$, pitch $-3.2459^\circ$, and roll $1.1897^\circ$. These are fitted parameters of the camera-to-pointing model, not an independently surveyed mechanical camera pose. Approximate box dimensions and the simplified beam/pivot model limit their metrological interpretation.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.84\linewidth]{calibration_errors.pdf}
+\caption{Two-depth effective pointing calibration. The first two bars summarize 18 fitting samples; the last two are separately withheld observations. Fit RMS is $0.0724^\circ$ and maximum is $0.1604^\circ$. Held-out errors are $0.0354^\circ$ and $0.0858^\circ$. These angular residuals are not the same measurement as checkerboard reprojection error or apple-centre pixel error.}
+\label{fig:calibration}
+\end{figure}
+
+The successful two-depth checks support an inadequate-calibration explanation, not proof that a mount moved. The accepted profile was versioned so the demo no longer depended on an ignored local calibration file.
+
+\subsection{Independent apple checks}
+After fitting, we tested apples at two positions without applying the rejected constant trim or a per-position correction. Each position received two short verification pulses. A passing spot had to lie within an ellipse centred on the detected box, with radii equal to 35\% of its width and height. This central region leaves a margin to the box boundary. It is an image-space acceptance criterion, not an independently measured 3D surface-hit tolerance.
+
+\begin{table}[htbp]\centering
+\begin{tabular}{@{}lrrl@{}}\toprule
+Apple check & Pulse 1 centre error & Pulse 2 centre error & Result\\\midrule
+First / nearer-left position & 12.28 px & 12.10 px & Central-region pass\\
+Farther/right position & 1.72 px & 1.86 px & Central-region pass\\\bottomrule
+\end{tabular}
+\caption{Observed spot-to-box-centre distances for the independent apple checks. Both positions passed the predeclared central-ellipse criterion. The apple's curved surface and box-based centre mean exact centre coincidence is not a ground-truth requirement.}
+\label{tab:applechecks}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\begin{minipage}{.49\linewidth}\centering\includegraphics[width=\linewidth]{apple_near.png}\\\small (a) First apple position\end{minipage}\hfill
+\begin{minipage}{.49\linewidth}\centering\includegraphics[width=\linewidth]{apple_far_right.png}\\\small (b) Farther/right apple position\end{minipage}
+\caption{Saved camera frames from the two post-calibration optical checks. Red spots are actual recorded source observations; the frames have not been replaced with simulated laser markers. These examples support local physical placement on the apple and do not establish a broad-volume hit rate.}
+\label{fig:applechecks}
+\end{figure}
+
+\subsection{Learned-mode activation and interruption behavior}
+The first recorded handheld learned-mode run produced three activation attempts. They ended after approximately 1.10 s, 1.25 s, and 1.48 s because the target moved out of alignment or its observation was lost/stale. The operator reported that the test worked, but those logs do not support three full two-second activations. They demonstrate both learned-gated starts and retained interruption behavior.
+
+Following the two-depth repair, a separate learned-mode confirmation requested a 2000 ms interval and recorded an uninterrupted host-observed interval of 2.019 s. Its saved frame shows the spot on the apple (Figure~\ref{fig:learnedhit}); the model log identifies the accepted WAIT/FIRE artifact and the final Pico state is OFF and disarmed. The 2.019 s value is a host-loop observation interval, not an independently instrumented optical duration beyond the firmware's 2000 ms command.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.65\linewidth]{learned_activation.png}
+\caption{Physical learned-mode confirmation after the calibration repair. The saved frame shows the red spot on the farther/right apple. This run completed its requested two-second activation without a target-motion or perception interruption.}
+\label{fig:learnedhit}
+\end{figure}
+
+The next extended session also completed an approximately two-second activation before stopping on a reported pan temperature of $54^\circ$C, above the $50^\circ$C software threshold. Later readbacks were $35$--$36^\circ$C. Earlier anomalous temperature readings and supply-boundary readings remain unresolved: these logs do not prove either sustained overheating or a harmless telemetry fault. The protective threshold was preserved rather than relaxed to keep the presentation running.
+
+\section{Supporting Experiments: Motion Control and PPO}
+\subsection{Physical motion study}
+An earlier motion campaign used rectangles, arcs, and figure eights to tune the mechanics: 18 physical runs, 10,690 samples, ten protective pauses, and no recorded position-replay violations. Synchronized 50 Hz commands, compact feedback, absolute scheduling, and interpolation improved motion. Figure~\ref{fig:motion} compares total times including homing and settling.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.89\linewidth]{motion_study.pdf}
+\caption{Selected physical bench motion runs. The governed rounded trajectory traced its path in 6.485 s with a reported maximum reference error of $0.527^\circ$; its total run time was approximately 10.12 s. Encoder-to-reference agreement in this experiment is not optical aiming accuracy, and this bench governor is distinct from the final apple script's bounded point-goal worker.}
+\label{fig:motion}
+\end{figure}
+
+Three of four short stress trials passed. The faster figure eight stopped at 2.22 s on a tilt following-error fault, with approximately $17.84^\circ$ maximum tilt error and torque disabled. Offline analysis estimated that requested compensation exceeded the nominal servo ramp. These bench results motivated bounded speeds in the apple demo rather than adopting the fastest stress settings.
+
+\subsection{Why PPO was considered}
+PPO \cite{ppo} was considered for noisy, delayed moving-target control. We trained a tracker, froze it, and then trained a firing policy: 147 tracker updates and 74 firing updates. Learning curves are retained in Appendix~\ref{app:ppocurves}. Educational tabular Q-learning was also explored; neither controls the final physical demonstration.
+
+The skeet simulator uses a 30 Hz step, ballistic targets at 3.0--4.5 m, a 0.04 m hit radius, 66 ms sensor latency, 40 ms actuator lag, noisy observations, bounded joints, and a 3D state estimator. These differ from close-range held apples and two-second output. The repository also contains an analytical plant and MuJoCo model \cite{mujoco}; the reported skeet results do not establish a measured digital twin.
+
+\subsection{Held-out simulation results}
+We report the fresh held-out evaluation in \texttt{agent\_evaluation.json}, using 300 episodes with seeds 30530--30829. An older saved evaluation uses seeds 10530--10829 and has different numbers; we do not mix the two. The rule firing comparator requires one fresh qualifying step. Figure~\ref{fig:ppo} separates tracking-only angular error from engagement outcomes.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{ppo_comparison.pdf}
+\caption{Separate PPO consideration: 300 held-out simulated tosses per controller configuration. (a) Lead PID has lower median tracking-only error than PPO in this evaluation. (b) PPO tracking plus PPO firing has the highest hit fraction but also more active misses than PPO plus rule. These are simulated outcomes, not results of the physical WAIT/FIRE tree.}
+\label{fig:ppo}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{@{}lrrrl@{}}\toprule
+Simulated controller pair & Hit & Miss & No shot & Counts (H/M/N)\\\midrule
+PID + rule & 32.0\% & 4.0\% & 64.0\% & 96 / 12 / 192\\
+Lead PID + rule & 31.7\% & 0.3\% & 68.0\% & 95 / 1 / 204\\
+Lead PID + PPO & 36.7\% & 10.3\% & 53.0\% & 110 / 31 / 159\\
+PPO + rule & 84.3\% & 4.0\% & 11.7\% & 253 / 12 / 35\\
+PPO + PPO & 86.0\% & 13.7\% & 0.3\% & 258 / 41 / 1\\\bottomrule
+\end{tabular}
+\caption{Engagement results for the fresh held-out simulation. Each row totals 300 episodes. A higher hit rate alone conceals the increase in active misses when the firing policy becomes less hesitant.}
+\label{tab:ppo}
+\end{table}
+
+Tracking-only median true error was $4.92^\circ$ for PID, $2.42^\circ$ for lead PID, and $2.70^\circ$ for PPO. PPO nevertheless spent more time within the simulated target radius (7.97\%) than lead PID (5.21\%). PPO+PPO achieved 86.0\% hits versus 84.3\% for PPO+rule, but increased misses from 4.0\% to 13.7\%. The larger improvement over PID-based engagement comes primarily from the PPO tracker; adding PPO firing to lead PID changes hits only from 31.7\% to 36.7\%.
+
+These results did not establish transfer to the held-apple hardware task. The small imitation tree offered an inspectable, lower-risk integration change, not demonstrated superiority over PPO. Without independent training repeats or uncertainty intervals, the PPO differences are descriptive rather than statistically significant.
+
+\section{Discussion, Limitations, and Reproducibility}
+\subsection{What the project establishes}
+The build connects detection, calibrated bearing estimation, feedback alignment, and a learned activation decision. The primary learning result is imitation of a useful start rule, with timing and device faults handled independently. Calibration, rather than policy complexity, was critical to physical success.
+
+Camera reprojection, motor-reference tracking, label agreement, and optical placement measure different properties. Reporting them separately avoids mistaking an accurate decision or encoder position for a physical hit. Similarly, one position's trim cannot substitute for multi-depth calibration.
+
+\subsection{Limits of the evidence}
+\begin{itemize}
+\item \textbf{Learning scope.} Labels come from a rule, and independent gates retain much of that rule. Results establish compatibility on one generator, not an optimal strategy, improvement over the teacher, or generalization to real-world firing opportunities.
+\item \textbf{Physical coverage.} Four short post-repair pulses at two positions and one full-duration confirmation support local operation, not a broad-volume hit rate, full camera-field coverage, or reliable tossed-object interception.
+\item \textbf{Measurement uncertainty.} Approximate target dimensions, box extent, camera pose, and pivot assumptions affect pointing. GPIO logs do not measure optical power or exact optical duration; watchdog fault injection was incomplete.
+\item \textbf{Operational limits.} Thermal and supply-boundary anomalies need independent instrumentation. The system is supervised and lacks an independent hand-exclusion sensor. Nominal capture rates do not establish sustained end-to-end latency.
+\end{itemize}
+
+The next evaluations should measure spot placement over a position/depth grid, repeat trials with independent labels, and record camera-to-actuator latency. Real held-object sequences with independently judged activation opportunities would test the tree beyond its teacher. Broader domain randomization and multiple training seeds would be needed for PPO transfer claims.
+
+\begin{samepage}
+\subsection{Verification and traceability}
+The final recorded check passed 354 tests (277 project, 62 bench, and 15 Pico-controller tests). These automated checks use software and emulated interfaces; they do not replace physical observations. Versioned reports retain seeds, model hashes, calibration samples, and held-out errors. Selected physical frames accompany this report; further recordings and detector caches remain local. Complete reproduction of historical training and bench campaigns from a clean checkout has not been established.
+
+\end{samepage}
+
+\begin{samepage}
+\section{Conclusion}
+We demonstrated a physical perception-to-action agent: a fixed webcam finds the apple, calibrated geometry and two feedback servos aim, a learned deterministic WAIT/FIRE tree requests activation, and a Pico-controlled switch bounds the output. The cycle tolerates small tremor, repeats after relocation, and ends output on degraded observations or hardware faults.
+
+The tree preserved its teacher's behavior in 300 held-out synthetic episodes; calibration repair and recorded optical checks established local physical functionality. PPO remains a separate moving-target simulation study. The result is an interpretable supervised held-object demonstration, with a clear boundary between what was learned, what was physically observed, and what remains untested.
+
+\end{samepage}
+
+\begin{thebibliography}{9}
+\footnotesize
+\setlength{\itemsep}{0pt}
+\bibitem{yoloworld} T. Cheng, L. Song, Y. Ge, W. Liu, X. Wang, and Y. Shan.
+``YOLO-World: Real-Time Open-Vocabulary Object Detection.'' \emph{CVPR}, 2024.
+\url{https://arxiv.org/abs/2401.17270}.
+\bibitem{cart} L. Breiman, J. H. Friedman, R. A. Olshen, and C. J. Stone.
+\emph{Classification and Regression Trees}. Wadsworth, 1984.
+\bibitem{zhang} Z. Zhang. ``A Flexible New Technique for Camera Calibration.''
+\emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 22(11):1330--1334, 2000.
+\href{https://doi.org/10.1109/34.888718}{doi:10.1109/34.888718}.
+\bibitem{visualservo} F. Chaumette and S. Hutchinson. ``Visual Servo Control. I. Basic Approaches.''
+\emph{IEEE Robotics \& Automation Magazine}, 13(4):82--90, 2006.
+\bibitem{ppo} J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov.
+``Proximal Policy Optimization Algorithms.'' 2017.
+\url{https://arxiv.org/abs/1707.06347}.
+\bibitem{mujoco} E. Todorov, T. Erez, and Y. Tassa.
+``MuJoCo: A Physics Engine for Model-Based Control.'' \emph{IEEE/RSJ IROS}, 2012.
+\bibitem{repository} N. Gokul and A. Chen. \emph{Laser-Turret project repository}, reported snapshot \texttt{f061350}, December 22, 2026. \repo.
+\end{thebibliography}
+
+\appendix
+\section{Reproduction Guide and Evidence Map}
+The source repository is linked on the first page and in Reference~\cite{repository}. The report's Overleaf package includes vector figures, unaltered selected camera frames, and the numeric evaluation files used for its plots. The report itself requires no shell escape, custom fonts, or bibliography service: select \texttt{main.tex} and compile with pdfLaTeX.
+
+For the software experiment, follow the repository's environment setup and tested dependency notes, then run:
+\begin{verbatim}
+.venv/bin/python scripts/train_wait_fire.py
+PATH="$PWD/.venv/bin:$PATH" make check
+\end{verbatim}
+The training script is hardware-free. It regenerates the imitation dataset, fits the tree, selects its threshold on validation episodes, and evaluates held-out episodes. An exact artifact hash can depend on the software environment; the reported model has SHA-256:
+\begin{center}\small\texttt{4f17aca96609c7c8b90238105ea2fd3a}\\
+\texttt{00d8f324b2ea103466fc1629979e7c51}\end{center}
+The line break above is typographic; concatenate both lines to compare the hash.
+
+The physical entry point is \texttt{scripts/Learned Apple Demo.command}. It explicitly selects the accepted tree and versioned physical-demo geometry. It depends on the actual calibrated camera, firmware, identified USB ports, local detector weights, saved homes, assembled wiring, and operator supervision. Running a simulation does not satisfy those hardware conditions. The default generic configuration remains separate and does not silently enable this demonstration.
+
+\noindent\textbf{Evidence map (repository-relative):}
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Model: \path{config/models/handheld_wait_fire.json}.
+\item Training and test results: \path{docs/verification/handheld_wait_fire_evaluation.json}.
+\item Calibration and optical checks: \path{docs/verification/pointing_repair_20261222.json}.
+\item Earlier physical learned run: \path{docs/verification/learned_wait_fire_hardware_20261222.json}.
+\item PPO comparison: \path{docs/verification/agent_evaluation.json}.
+\item Motion studies: \path{hardware/bench/evidence/study_summary.json} and \path{hardware/bench/evidence/stress_summary.json}.
+\end{itemize}
+Historical acceptance files describe their collection time; later physical-check records supersede earlier ``calibration pending'' statements.
+
+\clearpage
+\section{Supporting PPO Learning Curves}\label{app:ppocurves}
+Figure~\ref{fig:ppocurves} preserves training diagnostics for the separate moving-target experiment. The tracker was trained first and frozen during firing-policy training. Curves summarize rollout statistics from one training run; the smoothed lines are descriptive, not confidence intervals. Return scales differ between stages because they use different rewards. Episode length is the number of simulation steps, not a direct firing-latency measurement. These curves do not describe the supervised WAIT/FIRE tree or physical hardware performance.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{ppo_learning_curves.pdf}
+\caption{Saved PPO training history: (a) tracker mean episode return, (b) tracker policy entropy, (c) firing-policy mean episode return with tracker frozen, and (d) firing-stage mean episode length. Pale curves are raw update statistics; dark curves are trailing means (seven updates for tracker, five for firing). Source: \texttt{models/skeet\_ppo/training\_history.json}. Held-out engagement outcomes are reported separately in the main text.}
+\label{fig:ppocurves}
+\end{figure}
+
+\end{document}
