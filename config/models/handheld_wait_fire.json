@@ -1,0 +1,57 @@
+{
+  "schema": "laser_turret.handheld_wait_fire/v1",
+  "features": [
+    "alignment_ratio",
+    "wobble_ratio",
+    "aligned_dwell_s",
+    "history_coverage_s",
+    "sample_count",
+    "detection_confidence",
+    "angular_speed_deg_s",
+    "uncertainty_ratio"
+  ],
+  "tree": {
+    "samples": 65527,
+    "fire_fraction": 0.5041891128847651,
+    "feature": 1,
+    "threshold": 1.0000035473250128,
+    "left": {
+      "samples": 39096,
+      "fire_fraction": 0.8450480867607939,
+      "feature": 2,
+      "threshold": 0.35002566864501905,
+      "left": {
+        "samples": 6058,
+        "fire_fraction": 0.0
+      },
+      "right": {
+        "samples": 33038,
+        "fire_fraction": 1.0
+      }
+    },
+    "right": {
+      "samples": 26431,
+      "fire_fraction": 0.0
+    }
+  },
+  "fire_threshold": 1.0,
+  "algorithm": "shallow CART binary classifier; supervised imitation, not reinforcement learning",
+  "teacher": "saved static-demo stability/alignment start rule",
+  "training": {
+    "seed_start": 530,
+    "episodes": 240,
+    "frames": 65527,
+    "max_depth": 8,
+    "min_leaf": 12
+  },
+  "acceptance": {
+    "passed": true,
+    "test_episodes": 300,
+    "test_seed_start": 30530,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_fire_rate": 0.0,
+    "report": "docs/verification/handheld_wait_fire_evaluation.json"
+  },
+  "scope": "synthetic handheld angular trajectories; hardware transfer unverified"
+}

@@ -1,0 +1,567 @@
+{
+  "mode": "SIMULATION_ONLY",
+  "hardware_opened": false,
+  "method": "supervised imitation of existing baseline decisions; not independent human labels",
+  "simulation": "provisional bounded angular plant; not measured hardware dynamics or YOLO replay",
+  "training": {
+    "episodes": 240,
+    "seed_range": [
+      530,
+      769
+    ],
+    "frames": 65527
+  },
+  "validation": {
+    "episodes": 80,
+    "seed_range": [
+      10530,
+      10609
+    ],
+    "selected_threshold": 1.0,
+    "candidates": [
+      {
+        "threshold": 0.5,
+        "metrics": {
+          "samples": 22781,
+          "true_fire": 11588,
+          "false_fire": 0,
+          "missed_fire": 0,
+          "true_wait": 11193,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_fire_rate": 0.0,
+          "agreement": 1.0,
+          "episodes": 80,
+          "baseline_illumination_attempts": 134,
+          "learned_illumination_attempts": 134,
+          "baseline_estimated_two_second_completions": 80,
+          "learned_estimated_two_second_completions": 80,
+          "missed_baseline_positions": 0,
+          "extra_start_delay_s_median": 0.0,
+          "extra_start_delay_s_p95": 0.0,
+          "per_case": {
+            "steady": {
+              "samples": 3995,
+              "true_fire": 3522,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 473,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "hand_tremor": {
+              "samples": 3770,
+              "true_fire": 2229,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 1541,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "relocate_and_hold": {
+              "samples": 3541,
+              "true_fire": 3051,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 490,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "continuous_sweep": {
+              "samples": 3934,
+              "true_fire": 130,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 3804,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "near_limits": {
+              "samples": 3788,
+              "true_fire": 788,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 3000,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "occlusion_and_noise": {
+              "samples": 3753,
+              "true_fire": 1868,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 1885,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            }
+          }
+        }
+      },
+      {
+        "threshold": 0.8,
+        "metrics": {
+          "samples": 22781,
+          "true_fire": 11588,
+          "false_fire": 0,
+          "missed_fire": 0,
+          "true_wait": 11193,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_fire_rate": 0.0,
+          "agreement": 1.0,
+          "episodes": 80,
+          "baseline_illumination_attempts": 134,
+          "learned_illumination_attempts": 134,
+          "baseline_estimated_two_second_completions": 80,
+          "learned_estimated_two_second_completions": 80,
+          "missed_baseline_positions": 0,
+          "extra_start_delay_s_median": 0.0,
+          "extra_start_delay_s_p95": 0.0,
+          "per_case": {
+            "steady": {
+              "samples": 3995,
+              "true_fire": 3522,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 473,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "hand_tremor": {
+              "samples": 3770,
+              "true_fire": 2229,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 1541,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "relocate_and_hold": {
+              "samples": 3541,
+              "true_fire": 3051,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 490,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "continuous_sweep": {
+              "samples": 3934,
+              "true_fire": 130,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 3804,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "near_limits": {
+              "samples": 3788,
+              "true_fire": 788,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 3000,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "occlusion_and_noise": {
+              "samples": 3753,
+              "true_fire": 1868,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 1885,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            }
+          }
+        }
+      },
+      {
+        "threshold": 0.9,
+        "metrics": {
+          "samples": 22781,
+          "true_fire": 11588,
+          "false_fire": 0,
+          "missed_fire": 0,
+          "true_wait": 11193,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_fire_rate": 0.0,
+          "agreement": 1.0,
+          "episodes": 80,
+          "baseline_illumination_attempts": 134,
+          "learned_illumination_attempts": 134,
+          "baseline_estimated_two_second_completions": 80,
+          "learned_estimated_two_second_completions": 80,
+          "missed_baseline_positions": 0,
+          "extra_start_delay_s_median": 0.0,
+          "extra_start_delay_s_p95": 0.0,
+          "per_case": {
+            "steady": {
+              "samples": 3995,
+              "true_fire": 3522,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 473,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "hand_tremor": {
+              "samples": 3770,
+              "true_fire": 2229,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 1541,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "relocate_and_hold": {
+              "samples": 3541,
+              "true_fire": 3051,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 490,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "continuous_sweep": {
+              "samples": 3934,
+              "true_fire": 130,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 3804,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "near_limits": {
+              "samples": 3788,
+              "true_fire": 788,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 3000,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "occlusion_and_noise": {
+              "samples": 3753,
+              "true_fire": 1868,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 1885,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            }
+          }
+        }
+      },
+      {
+        "threshold": 0.95,
+        "metrics": {
+          "samples": 22781,
+          "true_fire": 11588,
+          "false_fire": 0,
+          "missed_fire": 0,
+          "true_wait": 11193,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_fire_rate": 0.0,
+          "agreement": 1.0,
+          "episodes": 80,
+          "baseline_illumination_attempts": 134,
+          "learned_illumination_attempts": 134,
+          "baseline_estimated_two_second_completions": 80,
+          "learned_estimated_two_second_completions": 80,
+          "missed_baseline_positions": 0,
+          "extra_start_delay_s_median": 0.0,
+          "extra_start_delay_s_p95": 0.0,
+          "per_case": {
+            "steady": {
+              "samples": 3995,
+              "true_fire": 3522,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 473,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "hand_tremor": {
+              "samples": 3770,
+              "true_fire": 2229,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 1541,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "relocate_and_hold": {
+              "samples": 3541,
+              "true_fire": 3051,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 490,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "continuous_sweep": {
+              "samples": 3934,
+              "true_fire": 130,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 3804,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "near_limits": {
+              "samples": 3788,
+              "true_fire": 788,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 3000,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "occlusion_and_noise": {
+              "samples": 3753,
+              "true_fire": 1868,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 1885,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            }
+          }
+        }
+      },
+      {
+        "threshold": 1.0,
+        "metrics": {
+          "samples": 22781,
+          "true_fire": 11588,
+          "false_fire": 0,
+          "missed_fire": 0,
+          "true_wait": 11193,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_fire_rate": 0.0,
+          "agreement": 1.0,
+          "episodes": 80,
+          "baseline_illumination_attempts": 134,
+          "learned_illumination_attempts": 134,
+          "baseline_estimated_two_second_completions": 80,
+          "learned_estimated_two_second_completions": 80,
+          "missed_baseline_positions": 0,
+          "extra_start_delay_s_median": 0.0,
+          "extra_start_delay_s_p95": 0.0,
+          "per_case": {
+            "steady": {
+              "samples": 3995,
+              "true_fire": 3522,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 473,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "hand_tremor": {
+              "samples": 3770,
+              "true_fire": 2229,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 1541,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "relocate_and_hold": {
+              "samples": 3541,
+              "true_fire": 3051,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 490,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "continuous_sweep": {
+              "samples": 3934,
+              "true_fire": 130,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 3804,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "near_limits": {
+              "samples": 3788,
+              "true_fire": 788,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 3000,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            },
+            "occlusion_and_noise": {
+              "samples": 3753,
+              "true_fire": 1868,
+              "false_fire": 0,
+              "missed_fire": 0,
+              "true_wait": 1885,
+              "precision": 1.0,
+              "recall": 1.0,
+              "false_fire_rate": 0.0,
+              "agreement": 1.0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "held_out_test_seed_range": [
+    30530,
+    30829
+  ],
+  "test": {
+    "samples": 83581,
+    "true_fire": 43291,
+    "false_fire": 0,
+    "missed_fire": 0,
+    "true_wait": 40290,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_fire_rate": 0.0,
+    "agreement": 1.0,
+    "episodes": 300,
+    "baseline_illumination_attempts": 512,
+    "learned_illumination_attempts": 512,
+    "baseline_estimated_two_second_completions": 313,
+    "learned_estimated_two_second_completions": 313,
+    "missed_baseline_positions": 0,
+    "extra_start_delay_s_median": 0.0,
+    "extra_start_delay_s_p95": 0.0,
+    "per_case": {
+      "steady": {
+        "samples": 14421,
+        "true_fire": 12323,
+        "false_fire": 0,
+        "missed_fire": 0,
+        "true_wait": 2098,
+        "precision": 1.0,
+        "recall": 1.0,
+        "false_fire_rate": 0.0,
+        "agreement": 1.0
+      },
+      "hand_tremor": {
+        "samples": 13792,
+        "true_fire": 8484,
+        "false_fire": 0,
+        "missed_fire": 0,
+        "true_wait": 5308,
+        "precision": 1.0,
+        "recall": 1.0,
+        "false_fire_rate": 0.0,
+        "agreement": 1.0
+      },
+      "relocate_and_hold": {
+        "samples": 13533,
+        "true_fire": 11434,
+        "false_fire": 0,
+        "missed_fire": 0,
+        "true_wait": 2099,
+        "precision": 1.0,
+        "recall": 1.0,
+        "false_fire_rate": 0.0,
+        "agreement": 1.0
+      },
+      "continuous_sweep": {
+        "samples": 13589,
+        "true_fire": 389,
+        "false_fire": 0,
+        "missed_fire": 0,
+        "true_wait": 13200,
+        "precision": 1.0,
+        "recall": 1.0,
+        "false_fire_rate": 0.0,
+        "agreement": 1.0
+      },
+      "near_limits": {
+        "samples": 14386,
+        "true_fire": 4071,
+        "false_fire": 0,
+        "missed_fire": 0,
+        "true_wait": 10315,
+        "precision": 1.0,
+        "recall": 1.0,
+        "false_fire_rate": 0.0,
+        "agreement": 1.0
+      },
+      "occlusion_and_noise": {
+        "samples": 13860,
+        "true_fire": 6590,
+        "false_fire": 0,
+        "missed_fire": 0,
+        "true_wait": 7270,
+        "precision": 1.0,
+        "recall": 1.0,
+        "false_fire_rate": 0.0,
+        "agreement": 1.0
+      }
+    }
+  },
+  "passed": true,
+  "model_sha256": "4f17aca96609c7c8b90238105ea2fd3a00d8f324b2ea103466fc1629979e7c51"
+}

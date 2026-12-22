@@ -1,0 +1,67 @@
+# Ready-to-test learned WAIT/FIRE controller
+
+Run `scripts/Learned Apple Demo.command` for the next supervised hardware test.
+It uses the same fixed C920, geometric aim, motor smoothing, full checked travel,
+hand-tremor allowance, fullscreen preview, two-second illumination and repeated
+move/pause workflow as the best saved demo. Q stops. No firmware update or wiring
+change is required. No hardware was operated during training or this validation.
+The learned mode has not yet been physically tested.
+
+Only the start decision changes: a trained shallow decision tree proposes WAIT
+or FIRE from recent angular wobble, alignment, aligned dwell, history coverage,
+sample count, detection confidence, angular speed and geometric uncertainty.
+The tree learns splits from synthetic labelled examples. This is supervised
+imitation learning, not PPO or reinforcement learning. Labels come from the best
+working controller's stable-enough rule, not independent human annotations.
+The fitted tree selected wobble and aligned dwell as its informative features.
+It was trained to preserve the existing behavior, not claimed to outperform it.
+
+A model WAIT blocks illumination. A model FIRE still needs every independent
+baseline check. Target loss/clipping, large motion, stale camera input, travel,
+voltage, temperature and motor-lease faults retain their prior behavior. The
+Pico still enforces its duration and heartbeat limits. The model does not control
+laser power directly or predict whether a real beam actually hit the object.
+Its runtime log records the model hash, measured features and proposed decisions.
+
+## Training and held-out simulation
+
+Reproduce with `.venv/bin/python scripts/train_wait_fire.py`.
+The generator simulates provisional bounded servo response, noisy observations,
+delay, different distances, steady holding, tremor, relocation, continuous sweeps,
+near-limit targets and occlusion. It is not a measured digital twin and does not
+run real YOLO images. Whole episodes are split by disjoint seeds:
+
+- Training: 240 episodes, seeds 530–769.
+- Validation: 80 episodes, seeds 10530–10609; only these select the FIRE threshold.
+- Held-out test: 300 episodes, seeds 30530–30829.
+
+The model matched the baseline teacher on all 83,581 held-out decisions:
+43,291 FIRE and 40,290 WAIT labels. Precision/recall and agreement were 100% on
+this generated test; these values are NOT real-world hit rates. The model and
+baseline both produced 512 estimated illumination attempts and 313 estimated full
+two-second completions on identical provisional traces. There were no missed
+baseline positions or added start delay in this test. The incomplete intervals
+remain in the report; the model did not magically remove motion/loss cutoffs.
+
+Acceptance requires >=99.5% precision, >=98% recall, <=0.1% false-FIRE rate,
+no missed baseline positions, <=150 ms p95 extra delay and >=95% of baseline
+estimated completions. The saved artifact passed. The model refuses loading an
+unaccepted artifact. Invalid feature readings produce WAIT.
+
+See `config/models/handheld_wait_fire.json` and
+`docs/verification/handheld_wait_fire_evaluation.json` for the exact artifact,
+feature order, learned splits, seeds, validation candidates and per-scenario data.
+Shared feature extraction is used in simulation and the physical adapter.
+Host integration checks verify that WAIT vetoes a ready baseline, FIRE cannot
+bypass a blocked baseline, and FIRE plus a ready baseline requests exactly
+MANUAL_ON 2000 followed by OFF using fake ports. All device, camera and optical
+interfaces were mocked in those tests.
+
+## Fallback
+
+The original default launcher is unchanged. For the exact saved pre-experiment
+script, use `scripts/Working Demo Checkpoint.command`. The pushed Git checkpoint
+is `working-static-demo-20261222` / `3cb50c1`; machine-local calibration/runtime
+files are also archived under `local_checkpoints/working-static-demo-20261222`.
+Main has not been modified. The physical multi-position test remains the final
+check: simulated imitation agreement cannot guarantee the next hardware result.

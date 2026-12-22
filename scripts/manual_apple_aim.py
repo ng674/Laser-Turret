@@ -1,4 +1,4 @@
-"""One explicitly requested, supervised apple aim-and-pulse; no learned firing policy."""
+"""Supervised apple demo: baseline, PPO shadow, or learned WAIT/FIRE start decisions."""
 
 from __future__ import annotations
 
@@ -141,7 +141,14 @@ def main():
     parser.add_argument(
         "--ppo-shadow", action="store_true", help="show PPO advice; never ARM or illuminate"
     )
+    parser.add_argument(
+        "--wait-fire-model",
+        type=Path,
+        help="accepted supervised WAIT/FIRE model; original aiming unchanged",
+    )
     args = parser.parse_args()
+    if args.ppo_shadow and args.wait_fire_model:
+        raise ValueError("choose either PPO shadow or the supervised firing model")
     if args.sequence_seconds and args.continuous_seconds:
         raise ValueError("choose flashes or continuous manual output, not both")
     if args.repeat_session and not args.continuous_seconds:
@@ -159,7 +166,7 @@ def main():
         "mode": "explicit supervised apple aim, then continuous manual output"
         if args.continuous_seconds
         else "explicit supervised handheld apple aim and bounded pulses",
-        "learned_firing": False,
+        "learned_firing": bool(args.wait_fire_model),
         "ppo_shadow": args.ppo_shadow,
         "shadow_eligible_events": 0,
         "sequence_s": args.sequence_seconds,
@@ -181,6 +188,8 @@ def main():
         output = output.with_name("manual_apple_continuous_" + str(time.time_ns()))
     if args.sequence_seconds:
         output = output.with_name("manual_apple_sequence_" + str(time.time_ns()))
+    if args.wait_fire_model:
+        output = output.with_name("learned_apple_demo_" + str(time.time_ns()))
     if args.ppo_shadow:
         output = output.with_name("ppo_firing_shadow_" + str(time.time_ns()))
     output.mkdir(exist_ok=True)
@@ -189,6 +198,13 @@ def main():
             writer = ThreadPoolExecutor(max_workers=1)
             resources.callback(writer.shutdown)
             pending_writes = []
+            learned_model = None
+            if args.wait_fire_model:
+                from laser_turret.turret.learned_wait_fire import WaitFireModel, feature_vector
+
+                learned_model = WaitFireModel.load(args.wait_fire_model)
+                report["wait_fire_model_sha256"] = learned_model.sha256
+                report["learning_method"] = "supervised imitation; CART classifier, not PPO"
             advisor = None
             if args.ppo_shadow:
                 from laser_turret.turret.firing_advisor import PPOFiringAdvisor
@@ -323,6 +339,45 @@ def main():
                             minimum_settled_s=report["aligned_interval_s"],
                             max_error_rad=tolerance,
                         )
+                        learned_requests_fire = True
+                        if learned_model is not None:
+                            model_features = feature_vector(
+                                stability.samples,
+                                goal,
+                                error,
+                                settled,
+                                tolerance,
+                                detection.score,
+                                math.sqrt(max(0.0, float(np.trace(located.covariance)))),
+                            )
+                            learned_decision = learned_model.decide(model_features)
+                            learned_requests_fire = learned_decision.action == "FIRE"
+                            status = f"Learned model: {learned_decision.action} | aiming {'READY' if fire_ready else 'WAIT'}"
+                            cv2.putText(
+                                image,
+                                status,
+                                (8, packet.image.shape[0] - 12),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.5,
+                                (0, 255, 255),
+                                2,
+                            )
+                            advice_log.write(
+                                json.dumps(
+                                    {
+                                        "time_s": now,
+                                        "action": learned_decision.action,
+                                        "leaf_fire_fraction": learned_decision.leaf_fire_fraction,
+                                        "features": None
+                                        if model_features is None
+                                        else model_features.tolist(),
+                                        "baseline_ready": fire_ready,
+                                        "combined_ready": fire_ready and learned_requests_fire,
+                                    }
+                                )
+                                + "\n"
+                            )
+                            advice_log.flush()
                         if advisor is not None:
                             advice = advisor.observe(
                                 (goal[0] - state.pan_rad, goal[1] - state.tilt_rad),
@@ -373,7 +428,7 @@ def main():
                                 settled_at = None
                                 advisor.reset()
                                 print("PPO FIRE + gate READY (shadow only, laser OFF)", flush=True)
-                        if advisor is None and fire_ready:
+                        if advisor is None and fire_ready and learned_requests_fire:
                             joints.hold()
                             cv2.imwrite(str(output / "before.png"), packet.image)
                             if args.continuous_seconds:
