@@ -5,7 +5,7 @@ It uses the same fixed C920, geometric aim, motor smoothing, full checked travel
 hand-tremor allowance, fullscreen preview, two-second illumination and repeated
 move/pause workflow as the best saved demo. Q stops. No firmware update or wiring
 change is required. No hardware was operated during training or this validation.
-The learned mode has not yet been physically tested.
+The first learned-mode physical test is now recorded below.
 
 Only the start decision changes: a trained shallow decision tree proposes WAIT
 or FIRE from recent angular wobble, alignment, aligned dwell, history coverage,
@@ -65,3 +65,15 @@ is `working-static-demo-20261222` / `3cb50c1`; machine-local calibration/runtime
 files are also archived under `local_checkpoints/working-static-demo-20261222`.
 Main has not been modified. The physical multi-position test remains the final
 check: simulated imitation agreement cannot guarantee the next hardware result.
+
+
+## First physical learned-mode test — 2026-12-22
+
+The user reported the handheld test was good. Logs identify the accepted learned
+model hash and record three gated laser-on attempts, about 1.10, 1.25 and 1.48 s.
+All ended early under the unchanged movement/perception cutoffs; this test does
+not establish three full two-second intervals. The operator ended the session;
+no hardware fault was logged, and final Pico status was OFF and disarmed.
+See verification/learned_wait_fire_hardware_20261222.json. Raw images and logs
+remain local. These observations do not establish tossed-object accuracy or
+transfer of PPO to hardware.

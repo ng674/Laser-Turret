@@ -1,0 +1,59 @@
+{
+  "mode": "supervised physical handheld apple test",
+  "source_run": "learned_apple_demo_1797939445658141000",
+  "model_sha256": "4f17aca96609c7c8b90238105ea2fd3a00d8f324b2ea103466fc1629979e7c51",
+  "learned_firing": true,
+  "learning_method": "supervised imitation; CART classifier, not PPO",
+  "user_report": "Its good",
+  "decision_counts": {
+    "WAIT": 126,
+    "FIRE": 3
+  },
+  "illumination_attempts": 3,
+  "firings": [
+    {
+      "number": 1,
+      "goal_deg": [
+        -13.987803542095516,
+        12.730101129548597
+      ],
+      "alignment_tolerance_deg": 1.5000000000000002,
+      "observed_interval_s": 1.1012445840751752,
+      "interrupted": "apple moved out of alignment"
+    },
+    {
+      "number": 2,
+      "goal_deg": [
+        -35.594024297416205,
+        6.8042222878612755
+      ],
+      "alignment_tolerance_deg": 1.5000000000000002,
+      "observed_interval_s": 1.245588875026442,
+      "interrupted": "target lost or camera stale"
+    },
+    {
+      "number": 3,
+      "goal_deg": [
+        -5.39116659894993,
+        3.9867073338900103
+      ],
+      "alignment_tolerance_deg": 1.5000000000000002,
+      "observed_interval_s": 1.4766688339877874,
+      "interrupted": "apple moved out of alignment"
+    }
+  ],
+  "stop": "operator",
+  "hardware_fault": null,
+  "final_pico": {
+    "gp0": 0,
+    "max_manual_on_ms": 5000,
+    "version": "pico-cutoff-1",
+    "reason": "host_off",
+    "manual_session": false,
+    "max_pulse_ms": 100,
+    "ok": true,
+    "heartbeat_ms": 250,
+    "armed": false
+  },
+  "scope": "Three learned-gated illumination attempts, each ended early by a movement or perception cutoff. No claim of full two-second completion or tossed-object validation."
+}
