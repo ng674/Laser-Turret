@@ -137,7 +137,7 @@ def main():
     parser.add_argument("--sequence-seconds", type=int, choices=(0, 5), default=0)
     parser.add_argument("--continuous-seconds", type=int, choices=(0, 2, 3, 5), default=0)
     parser.add_argument("--repeat-session", action="store_true")
-    parser.add_argument("--session-seconds", type=int, choices=range(30, 601), default=300)
+    parser.add_argument("--session-seconds", type=int, choices=range(30, 3601), default=300)
     parser.add_argument(
         "--ppo-shadow", action="store_true", help="show PPO advice; never ARM or illuminate"
     )
@@ -146,6 +146,7 @@ def main():
         type=Path,
         help="accepted supervised WAIT/FIRE model; original aiming unchanged",
     )
+    parser.add_argument("--max-illuminations", type=int, choices=range(1, 1001), default=10)
     args = parser.parse_args()
     if args.ppo_shadow and args.wait_fire_model:
         raise ValueError("choose either PPO shadow or the supervised firing model")
@@ -174,6 +175,8 @@ def main():
         "pulse_ms": None if args.continuous_seconds else 100,
         "continuous_on_ms": args.continuous_seconds * 1000,
         "repeat_session": args.repeat_session,
+        "session_seconds": args.session_seconds,
+        "max_illuminations": args.max_illuminations,
         "firings": [],
         "aligned_interval_s": 0.35 if args.repeat_session else 0.08,
         "maximum_wait_s": 15,
@@ -258,7 +261,8 @@ def main():
                 within_test_window(
                     began, sequence_started, time.monotonic(), args.sequence_seconds, session_s
                 )
-                and report["pulse_count"] + report["shadow_eligible_events"] < 10
+                and report["pulse_count"] + report["shadow_eligible_events"]
+                < args.max_illuminations
             ):
                 state = joints.read()
                 packet = initial_calibration_frame(camera, timeout_s=0.1)
@@ -607,7 +611,16 @@ def main():
                     report["stop"] = "operator"
                     break
             if args.repeat_session:
-                report.setdefault("stop", "session time or ten-illumination limit reached")
+                limit_hit = (
+                    report["pulse_count"] + report["shadow_eligible_events"]
+                    >= args.max_illuminations
+                )
+                report.setdefault(
+                    "stop",
+                    "illumination attempt limit reached"
+                    if limit_hit
+                    else "session time limit reached",
+                )
             report["sequence_elapsed_s"] = (
                 None if sequence_started is None else time.monotonic() - sequence_started
             )

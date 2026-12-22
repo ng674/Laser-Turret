@@ -77,3 +77,9 @@ no hardware fault was logged, and final Pico status was OFF and disarmed.
 See verification/learned_wait_fire_hardware_20261222.json. Raw images and logs
 remain local. These observations do not establish tossed-object accuracy or
 transfer of PPO to hardware.
+
+
+Presentation launcher: the learned demo now permits 20 minutes and up to 1,000
+illumination attempts, rather than stopping after ten. Each illumination remains
+limited to two seconds with all existing cutoffs. Q is the normal presentation
+stop. Other launchers retain their five-minute/ten-attempt defaults.
