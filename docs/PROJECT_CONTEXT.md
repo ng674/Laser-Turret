@@ -17,8 +17,10 @@ alignment, bounded pulses and OFF on loss/faults. This supersedes the earlier
 simulation-only task scope for this supervised experiment. Vision and motors
 modes remain dry; main is unchanged. See docs/LIVE_TURRET.md and
 HARDWARE_TEST_PLAN.md for actual connected-device results and remaining gates.
-The verified experimental capture mode is now 640x360 / 30 fps; calibration must
-match it. No learned physical optical test has been performed yet.
+The verified experimental capture mode is now 640x360 / 30 fps. A 28-view
+measured intrinsic calibration has now passed every quality gate (RMS 0.119 px)
+and is loaded in config/live_turret.toml. Measured camera-to-axis extrinsics and
+beam alignment remain missing. No learned physical optical test has been performed yet.
 
 ## Experimental integration — 2026-12-22
 

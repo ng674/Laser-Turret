@@ -9,7 +9,7 @@ device_name = "HD Pro Webcam C920" # macOS captures by NAME, not a shifting devi
 width = 640                     # verified C920 30 fps mode on this build
 height = 360                    # calibration must match this exact mode
 fps = 30.0
-intrinsics = ""                  # measured calibration JSON; empty = use the FOV below
+intrinsics = "config/camera/c920_640x360_intrinsics.json" # accepted 28-view calibration, 21 mm squares
 horizontal_fov_deg = 70.4        # Logitech C920 at 16:9 (provisional)
 capture_latency_s = 0.03         # exposure-to-program delay (provisional)
 

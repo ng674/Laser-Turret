@@ -59,10 +59,13 @@ chooses timing, but operator enable and final gate remain authoritative.
 
 ## Current blockers
 
-- Capture rate is resolved for the verified 640x360 mode; the user still needs to
-  place the plastic apple visibly in frame for detection and tracking acceptance.
-  Keep freshness/rate safeguards and verify sustained delivery during that test.
-- No accepted measured intrinsics/extrinsics/boresight evidence is currently
-  supplied in the experiment's default config. Intrinsics must match 640x360.
+- Capture rate is resolved for the verified 640x360 mode; the user confirmed the
+  camera-only green box follows the apple. Motor-coupled tracking remains unproven.
+- Accepted 28-view C920 intrinsics (RMS 0.119 px, no quality failures) are now
+  loaded by the profile. Measured camera-to-servo extrinsics and beam alignment
+  remain missing. Physical tracking/fire modes remain gated on those facts.
+- Live thrown-object performance, loss/stop recovery, adequate working envelope,
+  and repeated fault-free rehearsals still need physical acceptance. An earlier
+  transient 73 C reading remains unexplained; no thermal limit was raised.
 - The plastic apple was described as tennis-ball-sized, not measured. Preview
   uses 0.067 m provisionally; range and parallax depend on actual dimensions.

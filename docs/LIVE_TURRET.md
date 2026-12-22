@@ -52,7 +52,8 @@ under ignored `runs/` directories.
 
 ## Physical motor experiment: gated and laser-disconnected
 
-The default profile intentionally refuses physical agent tracking. Supply an
+The profile now loads accepted 640x360 C920 intrinsics (28 views, RMS 0.119 px).
+It still refuses physical agent tracking until camera-to-axis extrinsics are measured. Supply an
 accepted measured intrinsics JSON at the correct resolution, measured camera
 offset/orientation, and verified pan/tilt signs in a local config before enabling
 motors. Never set the flags merely to bypass the checks. Validate the new wire

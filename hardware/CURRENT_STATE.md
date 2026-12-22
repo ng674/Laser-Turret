@@ -94,7 +94,9 @@ calibration-gated and manually armed. Main is unchanged.
 ## Remaining camera-to-system work
 
 - Identify the actual camera/backend and log requested versus delivered mode/FPS.
-- Save accepted intrinsics at the capture resolution; none is currently checked in.
+- Accepted C920 intrinsics now exist at config/camera/c920_640x360_intrinsics.json:
+  28 views, 21 mm squares, RMS 0.119 px, all implemented quality gates passed.
+  The experimental profile now loads them; see docs/verification/camera_intrinsics_acceptance.json.
 - Measure camera-to-axis transform, boresight, sign conventions and depth/parallax
   assumptions. A fixed offset camera cannot use pixels as joint angles directly.
 - Reconcile simulation limits and dynamics with bench evidence, marking all other

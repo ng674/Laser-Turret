@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-22",
+  "accepted_file": "config/camera/c920_640x360_intrinsics.json",
+  "source_session": "runs/calibration/2026-12-22T03-54-53-0500_c920_intrinsics",
+  "source_camera": "HD Pro Webcam C920",
+  "capture_resolution": [
+    640,
+    360
+  ],
+  "square_side_m": 0.021,
+  "views": 28,
+  "rms_reprojection_error_px": 0.11872526149371306,
+  "quality_failures": [],
+  "coverage": {
+    "board_area_scale_ratio": 15.06433409919235,
+    "centroid_span_x_fraction": 0.7393592596054077,
+    "centroid_span_y_fraction": 0.5957888960838318,
+    "normal_spread_deg": 118.11468626170645
+  },
+  "accepted_parser_passed": true,
+  "live_profile_load_passed": true,
+  "physical_mode_still_blocked": "motor tracking requires measured extrinsics and verified servo signs",
+  "extrinsics_measured": false,
+  "boresight_verified": false,
+  "physical_devices_opened": false
+}
