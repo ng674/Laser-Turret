@@ -633,7 +633,32 @@ class TurretRuntime:
             would_pulse=would_pulse,
         )
         self.last_record = record
-        self.log({"event": "step", **record.__dict__})
+        self.log(
+            {
+                "event": "step",
+                **record.__dict__,
+                "joint_angles_deg": [math.degrees(joints.pan_rad), math.degrees(joints.tilt_rad)],
+                "desired_angles_deg": None
+                if features is None
+                else [math.degrees(features.aim_pan_rad), math.degrees(features.aim_tilt_rad)],
+                "target_outside_travel": features is not None
+                and not (
+                    pan_min <= features.aim_pan_rad <= pan_max
+                    and tilt_min <= features.aim_tilt_rad <= tilt_max
+                ),
+                "target_box_px": None
+                if self.track_box is None
+                else [
+                    self.track_box.x,
+                    self.track_box.y,
+                    self.track_box.width,
+                    self.track_box.height,
+                ],
+                "estimated_range_m": None
+                if features is None
+                else float(np.linalg.norm(features.aim_point_m)),
+            }
+        )
         return record
 
     def shutdown(self) -> None:
@@ -685,6 +710,17 @@ def draw_overlay(cv2: Any, image: Any, runtime: TurretRuntime) -> Any:
     if runtime.last_beam_px is not None:
         x, y = (round(v) for v in runtime.last_beam_px)
         cv2.drawMarker(canvas, (x, y), (0, 255, 255), cv2.MARKER_CROSS, 18, 2)
+    if runtime.mode in ("motors", "fire"):
+        from .geometry import project_travel_outline
+
+        distance = (
+            0.46
+            if runtime.last_features is None
+            else float(np.linalg.norm(runtime.last_features.aim_point_m))
+        )
+        outline = project_travel_outline(runtime.geometry, runtime.joints.limits, distance)
+        if outline:
+            cv2.polylines(canvas, [np.rint(outline).astype(np.int32)], True, (255, 200, 0), 2)
     record = runtime.last_record
     rate = "" if record is None or record.loop_hz is None else f"{record.loop_hz:.0f} Hz"
     lines = [
@@ -693,6 +729,16 @@ def draw_overlay(cv2: Any, image: Any, runtime: TurretRuntime) -> Any:
         if runtime.mode == "fire"
         else f"Agent experiment | optical hardware disconnected | {rate}",
     ]
+    if runtime.mode in ("motors", "fire"):
+        lines.append("CYAN outline: estimated reachable area at target depth")
+        features = runtime.last_features
+        if features is not None and not all(
+            low <= angle <= high
+            for angle, (low, high) in zip(
+                (features.aim_pan_rad, features.aim_tilt_rad), runtime.joints.limits
+            )
+        ):
+            lines.append("OUTSIDE TEST TRAVEL: move target inside cyan outline")
     if not runtime.config.geometry.measured:
         lines.append("PROVISIONAL GEOMETRY: preview estimates, not calibrated physical aiming")
     if record is not None:
@@ -752,6 +798,7 @@ def build_geometry(config: LiveTurretConfig) -> CameraGeometry:
             tuple(float(v) for v in geometry.camera_offset_m),
             math.radians(geometry.camera_yaw_deg),
             math.radians(geometry.camera_pitch_deg),
+            math.radians(geometry.camera_roll_deg),
         ),
     )
 
@@ -857,7 +904,9 @@ def run_aim_check(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="laser-turret-agent", description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(
+        prog="laser-turret-agent", description=__doc__.split("\n\n")[0]
+    )
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--mode", choices=MODES, default="vision")
     parser.add_argument("--targets", help='objects to track, e.g. "apple, tennis ball:0.067"')

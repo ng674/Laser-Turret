@@ -1,0 +1,368 @@
+{
+  "operator_confirmed_E15_off": true,
+  "optical_output_observed": false,
+  "checks": {
+    "ordinary_arm_cannot_start_manual": {
+      "gp0": 0,
+      "max_manual_on_ms": 5000,
+      "version": "pico-cutoff-1",
+      "reason": "manual_rejected",
+      "manual_session": false,
+      "max_pulse_ms": 100,
+      "ok": false,
+      "heartbeat_ms": 250,
+      "armed": false
+    },
+    "five_second_deadline": {
+      "first_low_s": 5.017526459065266,
+      "samples": [
+        {
+          "elapsed_s": 1.70909333974123e-06,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 0.0845760420197621,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 0.1696199590805918,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 0.257107250043191,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 0.34196937503293157,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 0.43117441702634096,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 0.5156163340434432,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 0.6023404590087011,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 0.690843041986227,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 0.7795291250804439,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 0.8679079590365291,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 0.9563200840493664,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 1.0461970419855788,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 1.1349353750701994,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 1.223482417059131,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 1.3087907920125872,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 1.39742308401037,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 1.484682917012833,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 1.5717074170242995,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 1.6636538340244442,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 1.7522409590892494,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 1.8411925840191543,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 1.9279460840625688,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 2.0166489590192214,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 2.1012524170801044,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 2.1897342919837683,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 2.2782590839779004,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 2.362864291993901,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 2.4513799590058625,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 2.539051542058587,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 2.627687667030841,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 2.7165465840371326,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 2.804221917060204,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 2.8945689169922844,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 2.983280625077896,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 3.071114042075351,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 3.1594566670246422,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 3.248242250061594,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 3.334604916977696,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 3.423174542025663,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 3.5096350840758532,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 3.599451959016733,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 3.6880094170337543,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 3.77640216704458,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 3.8616044590016827,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 3.9502782920608297,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 4.038379584089853,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 4.13019370904658,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 4.218890042044222,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 4.305653667077422,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 4.3984161670086905,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 4.486959125031717,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 4.575642417068593,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 4.664316584006883,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 4.752017709077336,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 4.8401195839978755,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 4.927059500012547,
+          "gp0": 1,
+          "reason": "manual_on"
+        },
+        {
+          "elapsed_s": 5.017526459065266,
+          "gp0": 0,
+          "reason": "manual_complete"
+        }
+      ],
+      "state": {
+        "gp0": 0,
+        "max_manual_on_ms": 5000,
+        "version": "pico-cutoff-1",
+        "reason": "manual_complete",
+        "manual_session": false,
+        "max_pulse_ms": 100,
+        "ok": true,
+        "heartbeat_ms": 250,
+        "armed": false
+      }
+    },
+    "lost_heartbeat": {
+      "gp0": 0,
+      "max_manual_on_ms": 5000,
+      "version": "pico-cutoff-1",
+      "reason": "heartbeat_timeout",
+      "manual_session": false,
+      "max_pulse_ms": 100,
+      "ok": true,
+      "heartbeat_ms": 250,
+      "armed": false
+    },
+    "explicit_off": {
+      "gp0": 0,
+      "max_manual_on_ms": 5000,
+      "version": "pico-cutoff-1",
+      "reason": "host_off",
+      "manual_session": false,
+      "max_pulse_ms": 100,
+      "ok": true,
+      "heartbeat_ms": 250,
+      "armed": false
+    }
+  },
+  "startup": {
+    "gp0": 0,
+    "max_manual_on_ms": 5000,
+    "version": "pico-cutoff-1",
+    "reason": "host_off",
+    "manual_session": false,
+    "max_pulse_ms": 100,
+    "ok": true,
+    "heartbeat_ms": 250,
+    "armed": false
+  },
+  "passed": true,
+  "final_status": {
+    "gp0": 0,
+    "max_manual_on_ms": 5000,
+    "version": "pico-cutoff-1",
+    "reason": "host_off",
+    "manual_session": false,
+    "max_pulse_ms": 100,
+    "ok": true,
+    "heartbeat_ms": 250,
+    "armed": false
+  }
+}

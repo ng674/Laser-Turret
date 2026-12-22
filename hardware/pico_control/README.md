@@ -97,3 +97,30 @@ during an ongoing 40-pulse Pico test. Each pulse was capped at 100 ms and the
 Pico ended OFF/disarmed. See manual_cutoff_pulse_test.json. This is a functional
 LED check, not independent voltage measurement or full safety qualification.
 E17 remains boxed/disconnected; final mounting and strain relief are pending.
+
+
+## Five-second manual test extension — 2026-12-22
+
+The user explicitly requested one continuous five-second illumination rather than
+flashes. The prepared firmware adds `ARM_MANUAL` (still OFF), then `MANUAL_ON 5000`.
+Normal `ARM` does not permit this command; `PULSE` remains limited to 100 ms.
+The manual duration cannot be extended while active and automatically ends OFF
+and disarmed. Heartbeats remain mandatory within 250 ms; OFF, invalid commands,
+USB loss and watchdog behavior remain in force. The manual extension is separate
+from learned firing and is not used by its runtime driver.
+
+`scripts/manual_apple_aim.py --continuous-seconds 5` checks firmware capability
+before enabling motors, aims with output OFF, and starts the explicit manual
+interval only after fresh in-range alignment. During the interval it holds the
+servos and checks apple detection, camera freshness, alignment and joint health.
+It ends OFF immediately on failure; it cannot promise five seconds if the apple
+moves away. No background heartbeat is used.
+
+Host checks cover the five-second deadline, rejection from ordinary ARM,
+non-extension, duration limits, heartbeat loss, explicit OFF and tick wraparound.
+This extension is now installed on the Pico. With E15 OFF, GPIO readback stayed
+HIGH until the five-second deadline (first LOW sampled at 5.018 s), then ended
+OFF/disarmed. Ordinary ARM rejection, lost-heartbeat cutoff and explicit OFF
+also passed on-device. This is commanded-pin evidence, not yet an observed
+five-second optical test. See continuous_manual_verification_20261222.json.
+Physically isolate laser power before firmware maintenance/reboot.

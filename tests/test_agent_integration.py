@@ -249,7 +249,12 @@ class AgentIntegrationTests(unittest.TestCase):
 
             def send(self, value):
                 self.sent.append(value)
-                if len(self.sent) > 5:
+                # Bound actual IPC bytes, not the old 10 Hz message count.
+                # Reserve 1 KiB of a 4 KiB pipe for framing/control traffic.
+                from multiprocessing.reduction import ForkingPickler
+
+                queued_bytes = sum(len(ForkingPickler.dumps(item)) + 4 for item in self.sent)
+                if queued_bytes > 3072:
                     raise AssertionError("telemetry flooded before the command lease expired")
 
         lease = MotorLease(soft_limits(self.pan, self.tilt, ServoSettings()), math.radians(50))

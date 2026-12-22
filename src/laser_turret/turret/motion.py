@@ -30,8 +30,14 @@ class MotorLease:
     expires_s: float | None = None
     target: tuple[float, float] | None = None
     held: bool = True
+    max_accel_rad_s2: float | None = None
+    velocity: tuple[float, float] = (0.0, 0.0)
 
     def __post_init__(self) -> None:
+        if self.max_accel_rad_s2 is not None and (
+            not math.isfinite(self.max_accel_rad_s2) or self.max_accel_rad_s2 <= 0
+        ):
+            raise ValueError("motor acceleration must be finite and positive")
         values = [self.max_rate_rad_s, self.timeout_s, *(v for pair in self.limits for v in pair)]
         if not all(math.isfinite(v) for v in values) or self.max_rate_rad_s <= 0:
             raise ValueError("motor lease limits/rate must be finite and positive")
@@ -70,6 +76,8 @@ class MotorLease:
         self.updated_s = now_s
         self.expires_s = command.expiry_s
         self.held = command.mode is ControlMode.HOLD
+        if self.held:
+            self.velocity = (0.0, 0.0)
         self.target = command.pan_rad, command.tilt_rad
 
     def expired(self, now_s: float) -> bool:
@@ -83,7 +91,29 @@ class MotorLease:
         if not 0 < dt <= 0.06:
             raise ServoFault("motor worker missed its deadline")
         if self.held or self.target is None:
+            self.velocity = (0.0, 0.0)
             return current
+        if self.max_accel_rad_s2 is not None:
+            acceleration = self.max_accel_rad_s2
+            positions, velocities = [], []
+            for position, goal, velocity in zip(current, self.target, self.velocity, strict=True):
+                error = goal - position
+                desired = (
+                    math.copysign(
+                        min(self.max_rate_rad_s, math.sqrt(2 * acceleration * abs(error))), error
+                    )
+                    if error
+                    else 0.0
+                )
+                change = acceleration * dt
+                velocity += max(-change, min(change, desired - velocity))
+                following = position + velocity * dt
+                if error == 0 or (goal - following) * error < 0:
+                    following, velocity = goal, 0.0
+                positions.append(following)
+                velocities.append(velocity)
+            self.velocity = tuple(velocities)
+            return tuple(positions)
         reach = self.max_rate_rad_s * dt
         return tuple(
             p + max(-reach, min(reach, goal - p))
@@ -156,7 +186,7 @@ def motor_loop(
             # A stalled inference/UI must not block the motor watchdog on telemetry.
             if now >= next_feedback_s:
                 connection.send({"status": "feedback", "state": asdict(state)})
-                next_feedback_s = now + 0.10
+                next_feedback_s = now + 0.04
             if lease.enabled:
                 if lease.held:
                     if not was_held:
@@ -202,6 +232,7 @@ def _worker(
             soft_limits(pan, tilt, settings),
             speed * 2 * math.pi / 4096,
             timeout_s=settings.command_timeout_s,
+            max_accel_rad_s2=6.0,
         )
         motor_loop(connection, servos, lease)
     except BaseException as error:  # noqa: BLE001 -- report faults including interruption

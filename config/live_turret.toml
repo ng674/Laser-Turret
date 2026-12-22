@@ -62,8 +62,8 @@ speed_steps_s = 0                # 0 = training rate limit (50 deg/s ~ 569 steps
 acceleration = 30
 voltage_max_v = 12.7             # user's explicit reported-voltage allowance; not a supply fix
 command_timeout_s = 0.30         # independent motor-worker lease
-soft_pan_limit_deg = 10.0        # first experiment; hard bounds remain +/-40 degrees
-soft_tilt_limit_deg = 5.0        # first experiment; hard bounds remain +/-25 degrees
+soft_pan_limit_deg = 40.0       # user requested full previously checked pan envelope
+soft_tilt_limit_deg = 25.0      # bounded by delivered encoder limits in servo_roles.json
 
 [light]
 pulse_ms = 50                    # Pico firmware caps pulses at 100 ms

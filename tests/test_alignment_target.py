@@ -77,6 +77,18 @@ class AlignmentTargetTests(unittest.TestCase):
         self.assertAlmostEqual(pose.reprojection_rms_px, 1.47658, places=3)
         self.assertTrue(0.45 < pose.centre_camera_m[2] < 0.55)
 
+    def test_previously_measured_target_can_be_registered_partly_outside_view(self):
+        shifted = self.translation + np.array([-0.8, 0, 0])
+        corners = cv2.projectPoints(self.object, self.rvec, shifted, self.matrix, self.distortion)[
+            0
+        ].reshape(4, 2)
+        with self.assertRaises(ValueError):
+            fit_rectangular_target(corners, self.width, self.height, self.intrinsics)
+        pose = fit_rectangular_target(
+            corners, self.width, self.height, self.intrinsics, allow_tracked_outside=True
+        )
+        np.testing.assert_allclose(pose.translation_camera_m, shifted, atol=1e-5)
+
     def test_rejects_bad_order_clipped_corners_invalid_dimensions_and_outside_rays(self):
         for corners in (
             self.corners[[0, 2, 1, 3]],

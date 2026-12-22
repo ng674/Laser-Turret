@@ -7,6 +7,7 @@ The Pololu slide switch must remain OFF for this control path to work.
 VERSION = "pico-cutoff-1"
 HEARTBEAT_MS = 250
 MAX_PULSE_MS = 100
+MAX_MANUAL_ON_MS = 5000
 COOLDOWN_MS = 100
 
 
@@ -16,6 +17,7 @@ class Controller:
         self.now = ticks_ms
         self.diff = ticks_diff
         self.armed = False
+        self.manual_session = False
         self.heartbeat = None
         self.pulse_start = None
         self.pulse_ms = 0
@@ -30,6 +32,7 @@ class Controller:
         self.pulse_start = None
         self.pulse_ms = 0
         self.armed = False
+        self.manual_session = False
         self.heartbeat = None
         self.reason = reason
 
@@ -38,16 +41,26 @@ class Controller:
         if self.armed and self.diff(now, self.heartbeat) >= HEARTBEAT_MS:
             self.stop("heartbeat_timeout")
         elif self.pulse_start is not None and self.diff(now, self.pulse_start) >= self.pulse_ms:
-            self.pin.value(0)
-            self.pulse_start = None
-            self.pulse_ms = 0
-            self.last_off = now
-            self.reason = "pulse_complete"
+            if self.manual_session:
+                self.stop("manual_complete")
+            else:
+                self.pin.value(0)
+                self.pulse_start = None
+                self.pulse_ms = 0
+                self.last_off = now
+                self.reason = "pulse_complete"
 
     def status(self):
-        return dict(version=VERSION, armed=self.armed, gp0=self.pin.value(),
-                    reason=self.reason, heartbeat_ms=HEARTBEAT_MS,
-                    max_pulse_ms=MAX_PULSE_MS)
+        return dict(
+            version=VERSION,
+            armed=self.armed,
+            gp0=self.pin.value(),
+            reason=self.reason,
+            heartbeat_ms=HEARTBEAT_MS,
+            max_pulse_ms=MAX_PULSE_MS,
+            max_manual_on_ms=MAX_MANUAL_ON_MS,
+            manual_session=self.manual_session,
+        )
 
     def command(self, line):
         self.step()
@@ -56,20 +69,38 @@ class Controller:
             return dict(ok=True, **self.status())
         if parts in (["OFF"], ["DISARM"]):
             self.stop("host_off")
-        elif parts == ["ARM"]:
+        elif parts in (["ARM"], ["ARM_MANUAL"]):
             self.stop("armed_off")
             self.armed = True
+            self.manual_session = parts == ["ARM_MANUAL"]
             self.heartbeat = self.now()
         elif parts == ["HB"] and self.armed:
             self.heartbeat = self.now()
+        elif len(parts) == 2 and parts[0] == "MANUAL_ON" and parts[1].isdigit():
+            duration = int(parts[1])
+            now = self.now()
+            if (
+                not self.armed
+                or not self.manual_session
+                or not 1 <= duration <= MAX_MANUAL_ON_MS
+                or self.pulse_start is not None
+                or (self.last_off is not None and self.diff(now, self.last_off) < COOLDOWN_MS)
+            ):
+                self.stop("manual_rejected")
+                return dict(ok=False, **self.status())
+            self.pulse_start = now
+            self.pulse_ms = duration
+            self.reason = "manual_on"
+            self.pin.value(1)
         elif len(parts) == 2 and parts[0] == "PULSE" and parts[1].isdigit():
             duration = int(parts[1])
             if not self.armed or not 1 <= duration <= MAX_PULSE_MS:
                 self.stop("pulse_rejected")
                 return dict(ok=False, **self.status())
             now = self.now()
-            if self.pulse_start is not None or (self.last_off is not None and
-                    self.diff(now, self.last_off) < COOLDOWN_MS):
+            if self.pulse_start is not None or (
+                self.last_off is not None and self.diff(now, self.last_off) < COOLDOWN_MS
+            ):
                 self.stop("pulse_rejected")
                 return dict(ok=False, **self.status())
             self.pulse_start = now
@@ -83,13 +114,15 @@ class Controller:
 
 
 def main():
-    from machine import Pin, WDT, reset_cause, WDT_RESET
+    from machine import WDT, WDT_RESET, Pin, reset_cause
+
     # Set LOW before importing/initializing the communication loop.
     pin = Pin(0, Pin.OUT, value=0)
-    import time
-    import sys
-    import select
     import json
+    import select
+    import sys
+    import time
+
     controller = Controller(pin, time.ticks_ms, time.ticks_diff)
     poll = select.poll()
     poll.register(sys.stdin, select.POLLIN)
@@ -97,8 +130,11 @@ def main():
     line = ""
     discarding = False
     try:
-        print(json.dumps(dict(ready=True, watchdog_reset=reset_cause() == WDT_RESET,
-                              **controller.status())))
+        print(
+            json.dumps(
+                dict(ready=True, watchdog_reset=reset_cause() == WDT_RESET, **controller.status())
+            )
+        )
         while True:
             controller.step()
             events = poll.poll(1)

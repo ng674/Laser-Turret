@@ -32,6 +32,7 @@ class CameraMount:
     yaw_rad: float = 0.0
     """Optical-axis pan relative to turret home (positive right)."""
     pitch_rad: float = 0.0
+    roll_rad: float = 0.0
     """Optical-axis tilt relative to turret home (positive up)."""
 
 
@@ -57,6 +58,9 @@ class CameraGeometry:
         self.forward = aim_direction(mount.yaw_rad, mount.pitch_rad)
         self.right = aim_direction(mount.yaw_rad + math.pi / 2.0, 0.0)
         self.up = aim_direction(mount.yaw_rad, mount.pitch_rad + math.pi / 2.0)
+        right, up = self.right.copy(), self.up.copy()
+        self.right = math.cos(mount.roll_rad) * right + math.sin(mount.roll_rad) * up
+        self.up = -math.sin(mount.roll_rad) * right + math.cos(mount.roll_rad) * up
         self.pixel_noise_px = pixel_noise_px
         self.size_noise_px = size_noise_px
 
@@ -187,3 +191,21 @@ def load_axis_mappings(
     if pan.servo_id == tilt.servo_id:
         raise ValueError("pan and tilt servo ids must differ")
     return pan, tilt
+
+
+def project_travel_outline(geometry, limits, range_m, samples=12):
+    """Approximate angular travel boundary on a sphere at the target's estimated range."""
+    if not math.isfinite(range_m) or range_m <= 0 or samples < 2:
+        return []
+    (left, right), (bottom, top) = limits
+    corners = [(left, bottom), (right, bottom), (right, top), (left, top)]
+    pixels = []
+    for index, start in enumerate(corners):
+        end = corners[(index + 1) % 4]
+        for fraction in np.linspace(0, 1, samples, endpoint=False):
+            pan, tilt = (a + fraction * (b - a) for a, b in zip(start, end))
+            pixel = geometry.project_beam(pan, tilt, range_m)
+            if pixel is None or not all(math.isfinite(v) and abs(v) < 1e6 for v in pixel):
+                return []
+            pixels.append(pixel)
+    return pixels

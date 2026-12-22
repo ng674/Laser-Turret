@@ -49,7 +49,15 @@ def camera_matrix(intrinsics):
     )
 
 
-def fit_rectangular_target(image_corners_px, width_m, height_m, intrinsics, *, max_error_px=2.0):
+def fit_rectangular_target(
+    image_corners_px,
+    width_m,
+    height_m,
+    intrinsics,
+    *,
+    max_error_px=2.0,
+    allow_tracked_outside=False,
+):
     import cv2
 
     if not all(math.isfinite(v) and v > 0 for v in (width_m, height_m, max_error_px)):
@@ -59,7 +67,7 @@ def fit_rectangular_target(image_corners_px, width_m, height_m, intrinsics, *, m
         raise ValueError(
             "select four finite corners: top-left, top-right, bottom-right, bottom-left"
         )
-    if (
+    if not allow_tracked_outside and (
         np.any(points[:, 0] < 3)
         or np.any(points[:, 0] > intrinsics.width_px - 4)
         or np.any(points[:, 1] < 3)

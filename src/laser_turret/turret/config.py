@@ -45,12 +45,18 @@ class GeometrySettings:
     camera_offset_m: tuple[float, float, float] = (0.0, 0.0, 0.0)
     camera_yaw_deg: float = 0.0
     camera_pitch_deg: float = 0.0
+    camera_roll_deg: float = 0.0
     measured: bool = False
 
     def __post_init__(self) -> None:
         if len(self.camera_offset_m) != 3 or not all(
             math.isfinite(v)
-            for v in (*self.camera_offset_m, self.camera_yaw_deg, self.camera_pitch_deg)
+            for v in (
+                *self.camera_offset_m,
+                self.camera_yaw_deg,
+                self.camera_pitch_deg,
+                self.camera_roll_deg,
+            )
         ):
             raise ValueError("camera extrinsics must contain finite coordinates and angles")
 

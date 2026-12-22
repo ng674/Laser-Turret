@@ -1,4 +1,5 @@
 import unittest
+
 from switch_controller import Controller
 
 
@@ -16,8 +17,9 @@ class CutoffTests(unittest.TestCase):
     def setUp(self):
         self.clock = 0
         self.pin = Pin()
-        self.control = Controller(self.pin, lambda: self.clock,
-                                  lambda a, b: ((a-b+512) % 1024)-512)
+        self.control = Controller(
+            self.pin, lambda: self.clock, lambda a, b: ((a - b + 512) % 1024) - 512
+        )
 
     def test_boot_and_unarmed_pulse_are_off(self):
         self.assertEqual(self.pin.value(), 0)
@@ -92,6 +94,92 @@ class CutoffTests(unittest.TestCase):
         self.clock = 126  # 200 ms later, across wrap
         self.control.command("PULSE 100")
         self.clock = 176
+        self.control.step()
+        self.assertEqual(self.pin.value(), 0)
+        self.assertFalse(self.control.armed)
+
+    def manual_setup(self):
+        # Real Pico ticks have a half-period far longer than five seconds.
+        self.control = Controller(self.pin, lambda: self.clock, lambda a, b: a - b)
+        self.control.command("ARM_MANUAL")
+
+    def test_manual_five_second_deadline_with_heartbeat_cannot_extend(self):
+        self.manual_setup()
+        self.assertEqual(self.pin.value(), 0)
+        self.assertTrue(self.control.command("MANUAL_ON 5000")["ok"])
+        for self.clock in range(100, 5000, 100):
+            self.assertTrue(self.control.command("HB")["ok"])
+            self.assertEqual(self.pin.value(), 1)
+        self.clock = 5000
+        self.control.step()
+        self.assertEqual(self.pin.value(), 0)
+        self.assertFalse(self.control.armed)
+        self.assertEqual(self.control.reason, "manual_complete")
+
+    def test_manual_requires_distinct_arm_and_rejects_extension(self):
+        self.control.command("ARM")
+        self.assertFalse(self.control.command("MANUAL_ON 5000")["ok"])
+        self.manual_setup()
+        self.assertFalse(self.control.command("PULSE 5000")["ok"])
+        for duration in (0, 5001):
+            self.control.command("ARM_MANUAL")
+            self.assertFalse(self.control.command("MANUAL_ON %d" % duration)["ok"])
+        self.control.command("ARM_MANUAL")
+        self.assertTrue(self.control.command("MANUAL_ON 5000")["ok"])
+        self.clock = 100
+        self.assertFalse(self.control.command("MANUAL_ON 5000")["ok"])
+        self.assertEqual(self.pin.value(), 0)
+
+    def test_manual_lost_heartbeat_and_explicit_off_remain_effective(self):
+        self.manual_setup()
+        self.control.command("MANUAL_ON 5000")
+        self.clock = 250
+        self.control.step()
+        self.assertEqual(self.pin.value(), 0)
+        self.assertEqual(self.control.reason, "heartbeat_timeout")
+        self.clock = 500
+        self.control.command("ARM_MANUAL")
+        self.control.command("MANUAL_ON 5000")
+        self.assertEqual(self.pin.value(), 1)
+        self.control.command("OFF")
+        self.assertEqual(self.pin.value(), 0)
+
+    def test_manual_duration_across_ticks_wrap(self):
+        self.clock = 16000
+        period = 16384
+        self.control = Controller(
+            self.pin,
+            lambda: self.clock,
+            lambda a, b: ((a - b + period // 2) % period) - period // 2,
+        )
+        self.control.command("ARM_MANUAL")
+        self.control.command("MANUAL_ON 5000")
+        for elapsed in range(100, 5000, 100):
+            self.clock = (16000 + elapsed) % period
+            self.control.command("HB")
+            self.assertEqual(self.pin.value(), 1)
+        self.clock = (16000 + 5000) % period
+        self.control.step()
+        self.assertEqual(self.pin.value(), 0)
+
+    def test_manual_three_second_duration_uses_same_deadline(self):
+        self.manual_setup()
+        self.assertTrue(self.control.command("MANUAL_ON 3000")["ok"])
+        for self.clock in range(100, 3000, 100):
+            self.control.command("HB")
+            self.assertEqual(self.pin.value(), 1)
+        self.clock = 3000
+        self.control.step()
+        self.assertEqual(self.pin.value(), 0)
+        self.assertFalse(self.control.armed)
+
+    def test_manual_two_second_duration_uses_same_deadline(self):
+        self.manual_setup()
+        self.assertTrue(self.control.command("MANUAL_ON 2000")["ok"])
+        for self.clock in range(100, 2000, 100):
+            self.control.command("HB")
+            self.assertEqual(self.pin.value(), 1)
+        self.clock = 2000
         self.control.step()
         self.assertEqual(self.pin.value(), 0)
         self.assertFalse(self.control.armed)
