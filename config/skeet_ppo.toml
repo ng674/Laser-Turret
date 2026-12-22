@@ -1,0 +1,93 @@
+# Hierarchical light-beam turret PPO experiment (docs/SKEET_PPO.md).
+# Training and evaluation are pure simulation: someone tosses an object and each
+# light pulse is scored against the simulated toss. Every physical number below
+# is a provisional stand-in, not a measurement of the turret, camera, or source.
+
+[world]
+dt_s = 0.03333333333333333       # 1/30 s: 30 Hz camera/control step
+gravity_mps2 = 9.81
+ground_z_m = -0.5                # toss is over below this height (turret axis = 0)
+hit_radius_m = 0.04              # apple-sized target, about 8 cm across
+pulse_s = 0.05                   # light pulse length; the Pico caps pulses at 0.1 s
+model_gravity = true             # Kalman prediction uses gravity as a known input
+kalman_accel_std_mps2 = 2.0
+kalman_initial_velocity_std_mps = 3.0
+
+[launch]                          # [min, max] uniform ranges for hand tosses
+range_m = [3.0, 4.5]
+azimuth_rad = [-0.35, 0.35]
+release_height_m = [-0.2, 0.2]
+lateral_speed_mps = [-1.0, 1.0]
+radial_speed_mps = [-0.5, 0.5]
+vertical_speed_mps = [3.0, 4.5]
+
+[sensor]                          # camera + range from apparent size
+mount = "fixed"                  # the C920 is fixed, not on the turret
+camera_pitch_rad = 0.15
+half_fov_pan_rad = 0.61          # about a 70 x 43 degree view
+half_fov_tilt_rad = 0.38
+bearing_noise_rad = 0.002
+range_noise_fraction = 0.08
+detection_probability = 0.95
+latency_s = 0.066                # capture-to-detection delay
+confidence_smoothing = 0.3
+
+[episode]
+max_steps = 500                  # design horizon (a toss ends far sooner)
+acquisition_steps = 4            # turret holds while the track converges
+lost_confidence = 0.3            # design: episode ends when c < 0.3
+stale_after_s = 0.150            # repository rule: stale input forces HOLD
+joint_noise_rad = 0.001
+initial_aim_offset_rad = 0.05
+command_lifetime_s = 0.050
+on_target_epsilon_deg = 2.0
+pan_limit_rad = 0.6981317007977318   # 40 deg: bench-checked envelope
+tilt_limit_rad = 0.4363323129985824  # 25 deg: bench-checked envelope
+max_rate_rad_s = 0.8726646259971648  # 50 deg/s, provisional
+max_accel_rad_s2 = 6.0
+actuator_lag_s = 0.04
+tracking_time_s = 0.05
+
+[tracker_reward]                  # design weights; aim error in degrees
+on_target = 1.0
+aim_error = 0.5
+effort = 0.01
+jitter = 0.05
+low_confidence = 2.0
+epsilon_deg = 2.0
+low_confidence_threshold = 0.5
+
+[firing_reward]                   # design values
+hit = 10.0
+miss = 5.0
+patient = 0.01
+hesitant = 0.1
+hesitant_after_steps = 10
+epsilon_deg = 2.0
+
+[tracker_ppo]
+total_steps = 300000
+rollout_steps = 2048
+epochs = 10
+minibatch_size = 64
+learning_rate = 0.0003
+entropy_coef = 0.0
+initial_log_std = -0.5
+seed = 530
+
+[firing_ppo]
+total_steps = 150000
+rollout_steps = 2048
+epochs = 10
+minibatch_size = 64
+learning_rate = 0.0003
+entropy_coef = 0.01
+seed = 531
+
+[evaluation]
+episodes = 300
+seed = 10530                     # held-out tosses, identical for every row
+tuning_episodes = 100
+tuning_seed = 20530              # baseline tuning tosses, disjoint from evaluation
+rule_consecutive_candidates = [1, 2, 3]
+pid_lead_candidates_s = [0.0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26, 0.28, 0.3]

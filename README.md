@@ -228,6 +228,7 @@ manifests and small deterministic fixtures are versioned.
 - [Project architecture](docs/ARCHITECTURE.md)
 - [Software and hardware interfaces](docs/INTERFACES.md)
 - [C920 camera calibration](docs/CAMERA_CALIBRATION.md)
+- [YOLO-World offline perception study](docs/YOLO_WORLD_PERCEPTION.md)
 - [Incremental roadmap](docs/ROADMAP.md)
 - [CS 530 technique map](docs/COURSE_MAP.md)
 - [Project context](docs/PROJECT_CONTEXT.md)

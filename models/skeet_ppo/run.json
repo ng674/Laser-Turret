@@ -1,0 +1,191 @@
+{
+  "config": {
+    "episode": {
+      "acquisition_steps": 4,
+      "actuator_lag_s": 0.04,
+      "command_lifetime_s": 0.05,
+      "initial_aim_offset_rad": 0.05,
+      "joint_noise_rad": 0.001,
+      "lost_confidence": 0.3,
+      "max_accel_rad_s2": 6.0,
+      "max_rate_rad_s": 0.8726646259971648,
+      "max_steps": 500,
+      "on_target_epsilon_deg": 2.0,
+      "pan_limit_rad": 0.6981317007977318,
+      "stale_after_s": 0.15,
+      "tilt_limit_rad": 0.4363323129985824,
+      "tracking_time_s": 0.05,
+      "world": {
+        "dt_s": 0.03333333333333333,
+        "gravity_mps2": 9.81,
+        "ground_z_m": -0.5,
+        "hit_radius_m": 0.04,
+        "kalman_accel_std_mps2": 2.0,
+        "kalman_initial_velocity_std_mps": 3.0,
+        "launch": {
+          "azimuth_rad": [
+            -0.35,
+            0.35
+          ],
+          "lateral_speed_mps": [
+            -1.0,
+            1.0
+          ],
+          "radial_speed_mps": [
+            -0.5,
+            0.5
+          ],
+          "range_m": [
+            3.0,
+            4.5
+          ],
+          "release_height_m": [
+            -0.2,
+            0.2
+          ],
+          "vertical_speed_mps": [
+            3.0,
+            4.5
+          ]
+        },
+        "model_gravity": true,
+        "pulse_s": 0.05,
+        "sensor": {
+          "bearing_noise_rad": 0.002,
+          "camera_pitch_rad": 0.15,
+          "confidence_smoothing": 0.3,
+          "detection_probability": 0.95,
+          "half_fov_pan_rad": 0.61,
+          "half_fov_tilt_rad": 0.38,
+          "latency_s": 0.066,
+          "mount": "fixed",
+          "range_noise_fraction": 0.08
+        }
+      }
+    },
+    "evaluation_episodes": 300,
+    "evaluation_seed": 10530,
+    "firing_ppo": {
+      "clip_range": 0.2,
+      "entropy_coef": 0.01,
+      "epochs": 10,
+      "gae_lambda": 0.95,
+      "gamma": 0.99,
+      "hidden_sizes": [
+        64,
+        64
+      ],
+      "initial_log_std": -0.5,
+      "learning_rate": 0.0003,
+      "max_grad_norm": 0.5,
+      "minibatch_size": 64,
+      "normalize_rewards": true,
+      "rollout_steps": 2048,
+      "seed": 531,
+      "total_steps": 150000,
+      "value_coef": 0.5
+    },
+    "firing_reward": {
+      "epsilon_deg": 2.0,
+      "hesitant": 0.1,
+      "hesitant_after_steps": 10,
+      "hit": 10.0,
+      "miss": 5.0,
+      "patient": 0.01
+    },
+    "pid_lead_candidates_s": [
+      0.0,
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2,
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.3
+    ],
+    "rule_consecutive_candidates": [
+      1,
+      2,
+      3
+    ],
+    "tracker_ppo": {
+      "clip_range": 0.2,
+      "entropy_coef": 0.0,
+      "epochs": 10,
+      "gae_lambda": 0.95,
+      "gamma": 0.99,
+      "hidden_sizes": [
+        64,
+        64
+      ],
+      "initial_log_std": -0.5,
+      "learning_rate": 0.0003,
+      "max_grad_norm": 0.5,
+      "minibatch_size": 64,
+      "normalize_rewards": true,
+      "rollout_steps": 2048,
+      "seed": 530,
+      "total_steps": 300000,
+      "value_coef": 0.5
+    },
+    "tracker_reward": {
+      "aim_error": 0.5,
+      "effort": 0.01,
+      "epsilon_deg": 2.0,
+      "jitter": 0.05,
+      "low_confidence": 2.0,
+      "low_confidence_threshold": 0.5,
+      "on_target": 1.0
+    },
+    "tuning_episodes": 100,
+    "tuning_seed": 20530
+  },
+  "config_path": "config\\skeet_ppo.toml",
+  "ended_at": "2026-12-22T02:04:26.690076-05:00",
+  "firing_training_s": 181.0623256000108,
+  "git": {
+    "commit": "ade12f919dbf265238be55ea93904485078f08a6",
+    "dirty": true
+  },
+  "hardware_output": "none",
+  "mode": "SIMULATION",
+  "pid_lead_s": 0.2,
+  "pid_lead_scores_deg": {
+    "0.000": 5.075697130201345,
+    "0.020": 4.907753908642393,
+    "0.040": 4.764792051374702,
+    "0.060": 4.542263514290956,
+    "0.080": 4.166727454057082,
+    "0.100": 3.7385629442330166,
+    "0.120": 3.393537341081519,
+    "0.140": 3.0666390432415898,
+    "0.160": 2.7483354804250633,
+    "0.180": 2.6150612822709403,
+    "0.200": 2.5768709169038972,
+    "0.220": 2.838123967790076,
+    "0.240": 3.36396541361209,
+    "0.260": 3.8591403919833898,
+    "0.280": 4.487999081900799,
+    "0.300": 5.306596112963167
+  },
+  "python": "3.14.3",
+  "rule_consecutive": 1,
+  "rule_hit_rates": {
+    "1": 0.29,
+    "2": 0.13,
+    "3": 0.1
+  },
+  "schema": "laser_turret.skeet_ppo.run/v1",
+  "started_at": "2026-12-22T01:56:11.337780-05:00",
+  "status": "completed",
+  "torch": "2.11.0+cu128",
+  "tracker_training_s": 294.3527926999959
+}

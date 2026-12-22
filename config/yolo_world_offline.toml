@@ -1,0 +1,61 @@
+# Offline YOLO-World vs CSRT perception study (docs/YOLO_WORLD_PERCEPTION.md).
+# Recorded benign-object video only: no live camera, no target selection for
+# motion, no aiming references, and no motor or optical-source commands.
+
+[experiment]
+schema = "laser_turret.offline_perception.config/v1"
+seed = 530
+output_root = "runs/offline_perception"
+# 0 processes every frame from the prompt frame to the end of each recording.
+max_frames_per_session = 0
+# Refuse to run when a recording or annotation file no longer matches its manifest hash.
+verify_hashes = true
+
+[labels]
+# Benign inanimate object labels. People and faces are rejected even if added here.
+allowed = [
+    "bottle",
+    "plush_toy",
+    "sign",
+    "mask_prop",
+    "calibration_target",
+    "ball",
+    "marker",
+    "cup",
+    "toy",
+    "apple",
+]
+
+[csrt]
+# Mirrors the live tracker: CSRT runs on a half-resolution working image and the
+# target is lost when less than 90% of the box is inside the frame. The offline
+# baseline does not reacquire automatically.
+tracking_scale = 0.5
+minimum_visible_fraction = 0.90
+
+[yolo_world]
+# Open-vocabulary detection (Ultralytics YOLOWorld); the session label is the text
+# prompt. The weight file's SHA-256 is recorded in run.json.
+model = "yolov8s-worldv2.pt"
+device = "auto"              # auto (CUDA, then Apple MPS, then CPU), cpu, cuda[:N], or mps
+image_size = 640
+detection_confidence = 0.05  # detector output threshold
+nms_iou = 0.5
+max_detections = 50
+half = false                 # FP16 is CUDA-only
+# Single-object association from the manual prompt box (no reacquisition).
+accept_confidence = 0.15
+min_iou = 0.1
+gate_diagonals = 1.5
+max_missed_frames = 15
+
+[yolo_world.prompt_aliases]
+plush_toy = "plush toy"
+calibration_target = "checkerboard"
+
+[evaluation]
+iou_success_threshold = 0.5
+# DAVIS-style boundary tolerance as a fraction of the image diagonal.
+boundary_tolerance_fraction = 0.008
+# The prompt frame is an input to both backends, so it is not scored.
+exclude_prompt_frame = true
