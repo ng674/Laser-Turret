@@ -29,7 +29,13 @@ It does not qualify the assembled beam alignment or camera geometry automaticall
    See verification/learned_firing_checks.json for current counts/results.
 
 Raw diagnostic logs stay under ignored runs/hardware_checks and runs/live_turret.
-No new servo movements or learned physical beam tests have been performed yet.
+The subsequent operator-observed motion check completed nominal +/-10 degree
+pan and +/-5 tilt sweeps plus a +/-8 pan / +/-4 tilt combined rectangle. User
+confirmed directions and cable clearance; signs_verified is now true. It returned
+home and both torque states were verified OFF. The first attempt stopped on a
+73 C pan reading, followed by 20 normal 34-35 C samples; the deliberate repeat
+passed without another fault. See verification/small_motion_checks.json. No
+learned physical beam test has been performed yet.
 
 ## Next, in order
 
@@ -56,7 +62,7 @@ chooses timing, but operator enable and final gate remain authoritative.
 - Capture rate is resolved for the verified 640x360 mode; the user still needs to
   place the plastic apple visibly in frame for detection and tracking acceptance.
   Keep freshness/rate safeguards and verify sustained delivery during that test.
-- No accepted measured intrinsics/extrinsics/sign/boresight evidence is currently
+- No accepted measured intrinsics/extrinsics/boresight evidence is currently
   supplied in the experiment's default config. Intrinsics must match 640x360.
 - The plastic apple was described as tennis-ball-sized, not measured. Preview
   uses 0.067 m provisionally; range and parallax depend on actual dimensions.

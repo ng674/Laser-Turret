@@ -9,7 +9,8 @@ and torque disabled. Pan reported 12.7 V / 26 C; tilt 12.5 V / 27 C, status zero
 Pico firmware handshake passed and final output was OFF/disarmed. With E15 OFF
 (user confirmed), a real Pico 50 ms pulse command ended in GP0 LOW; a missing
 heartbeat disarmed it. This is firmware GPIO readback, not an electrical or
-optical measurement. No motion or learned optical activation was performed.
+optical measurement. Subsequent small motion tests are summarized below; no
+learned optical activation has been performed.
 C920 capture initially delivered only 9–10 fps at 1280x720 due to capture-mode
 configuration fallback. The experimental profile now uses verified 640x360 /
 30 fps NV12; a short full live-vision loop measured about 31.5 Hz. No apple was
@@ -57,6 +58,22 @@ temperature, following-error, travel and timeout guards must remain in force.
 The final-command governor may retime requests, so compare actual governed speed
 and duration rather than preset names. The timing fit in `bench/motion_model.json`
 is empirical servo compensation, not a learned visual-tracking policy.
+
+## New motion acceptance — 2026-12-22
+
+User observed and confirmed positive pan toward the turret's right, positive tilt
+upward, and loose cables throughout a combined rectangle. Config pan_sign and
+tilt_sign remain +1; signs_verified is now true based on that observation.
+Nominal individual sweeps were +/-10 degrees pan and +/-5 tilt; the combined
+rectangle was +/-8 pan / +/-4 tilt. Actual sampled ranges were about -9.76..9.58
+pan and -4.57..4.66 tilt. The repeat returned home and verified both torque states
+OFF. This is direction/clearance acceptance, not calibrated pointing accuracy.
+
+The initial smaller test stopped on one pan 73 C sample. Twenty post-stop
+register checks were 34 C pan / 34-35 C tilt, status zero, both torques OFF.
+A deliberate new preflight and larger repeat completed without another fault.
+No cutoff was raised and no automatic fault rearm was introduced. The cause of
+that thermal reading remains unresolved. See docs/verification/small_motion_checks.json.
 
 ## Pico branch
 

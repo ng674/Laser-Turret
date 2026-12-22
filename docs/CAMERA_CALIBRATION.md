@@ -64,11 +64,19 @@ The December 22 connected C920 test found that 1280x720 capture fell back to
 verified 640x360 mode. Use **640x360** for that experiment's accepted calibration:
 
 ```bash
-laser-turret-calibrate-camera --camera YOUR_VERIFIED_C920_INDEX \
+laser-turret-calibrate-camera --camera-name "HD Pro Webcam C920" \
   --width 640 --height 360 --fps 30 \
   --output config/camera/c920_640x360_intrinsics.json
 ```
 
-Verify the C920 preview before capturing; index numbers are backend-specific.
+This uses the same name-addressed NV12 backend as the agent. Verify the C920
+preview before capturing; the older --camera index path remains available.
 The board and quality gates above still apply. Do not reuse the 1280x720 matrix
 or merely change dimensions in its JSON. The existing main workflow is preserved.
+
+A flat tablet or second-laptop display can show the checkerboard for this session.
+Show the whole board, keep its zoom fixed, and measure one square's displayed
+side. Pass that measured value with `--square-mm`; do not assume a screen
+reproduces the PDF's nominal 20 mm squares. Avoid reflections, bending, or
+changing the pattern size between views. Keep the C920 fixed while varying the
+board position, distance and angle. The same quality gates still apply.

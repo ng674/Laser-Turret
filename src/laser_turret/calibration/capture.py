@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
@@ -17,6 +18,9 @@ WINDOW_NAME = "C920 intrinsic calibration"
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Capture measured C920 checkerboard views.")
     parser.add_argument("--camera", type=int, default=0)
+    parser.add_argument(
+        "--camera-name", help="named FFmpeg camera, matching the live agent backend"
+    )
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=720)
     parser.add_argument("--fps", type=float, default=30.0)
@@ -28,6 +32,29 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-root", type=Path, default=Path("runs/calibration"))
     parser.add_argument("--output", type=Path, help="accepted calibration JSON path")
     return parser
+
+
+def open_calibration_camera(args: argparse.Namespace):
+    if args.camera_name:
+        from laser_turret.detection.named_source import LatestFrameSource
+
+        return LatestFrameSource(
+            width=args.width, height=args.height, fps=args.fps, camera_name=args.camera_name
+        )
+    return OpenCVCameraSource(
+        args.camera, width=args.width, height=args.height, frames_per_second=args.fps
+    )
+
+
+def initial_calibration_frame(source, *, timeout_s=10.0, clock=time.monotonic, sleep=time.sleep):
+    deadline = clock() + timeout_s
+    while True:
+        packet = source.read()
+        if packet is not None:
+            return packet
+        if clock() >= deadline:
+            raise RuntimeError("camera did not deliver an initial calibration frame")
+        sleep(0.02)
 
 
 def _draw_text(cv2: Any, image: Any, text: str, row: int, color: tuple[int, int, int]) -> None:
@@ -69,17 +96,15 @@ def run(args: argparse.Namespace) -> int:
     detected_points = []
     accepted_frames = []
     pattern = (args.columns, args.rows)
-    source = OpenCVCameraSource(
-        args.camera,
-        width=args.width,
-        height=args.height,
-        frames_per_second=args.fps,
+    source = open_calibration_camera(args)
+    reported_mode = getattr(source, "reported_mode", None)
+    source_metadata = (
+        source.describe() if hasattr(source, "describe") else {"backend": "opencv-avfoundation"}
     )
-    reported_mode = source.reported_mode
     actual_size: tuple[int, int] | None = None
-    cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_NORMAL)
     try:
-        packet = source.read()
+        cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_NORMAL)
+        packet = initial_calibration_frame(source)
         while packet is not None:
             frame = packet.image
             frame_size = (int(frame.shape[1]), int(frame.shape[0]))
@@ -126,9 +151,11 @@ def run(args: argparse.Namespace) -> int:
 
     metadata = {
         "mode": "VISION_ONLY",
-        "camera_index": args.camera,
+        "camera_index": args.camera if not args.camera_name else None,
+        "camera_name": args.camera_name,
+        "source": source_metadata,
         "requested_size": [args.width, args.height],
-        "reported_mode": list(reported_mode),
+        "reported_mode": list(reported_mode) if reported_mode is not None else None,
         "actual_size": list(actual_size) if actual_size is not None else None,
         "pattern": [args.columns, args.rows],
         "square_size_mm": args.square_mm,

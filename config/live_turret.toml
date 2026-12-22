@@ -57,7 +57,7 @@ roles = "hardware/bench/servo_roles.json"   # ids, homes, checked encoder envelo
 baudrate = 1000000
 pan_sign = 1                     # verify with --mode aim-check, then set signs_verified
 tilt_sign = 1
-signs_verified = false
+signs_verified = true            # user observed +pan right / +tilt up, 2026-12-22
 speed_steps_s = 0                # 0 = training rate limit (50 deg/s ~ 569 steps/s)
 acceleration = 30
 voltage_max_v = 12.7             # user's explicit reported-voltage allowance; not a supply fix

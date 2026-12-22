@@ -1,0 +1,230 @@
+{
+  "date": "2026-12-22",
+  "branch": "nikil-dev",
+  "initial_attempt": {
+    "kind": "small supervised physical axes and combined cable check",
+    "laser_commands": "STATUS/OFF only; no ARM/PULSE",
+    "speed_steps_s": 200,
+    "waypoints_deg": [
+      [
+        0,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        -5,
+        4
+      ],
+      [
+        -5,
+        -4
+      ],
+      [
+        5,
+        -4
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "visual_sign_and_cable_confirmation": "awaiting operator",
+    "passed_telemetry": false,
+    "pico_before": {
+      "max_pulse_ms": 100,
+      "ok": true,
+      "gp0": 0,
+      "reason": "host_off",
+      "heartbeat_ms": 250,
+      "armed": false,
+      "version": "pico-cutoff-1"
+    },
+    "initial": {
+      "time_s": 655780.053727375,
+      "pan_rad": -0.009203884727313847,
+      "tilt_rad": 0.0046019423636569235,
+      "pan_steps": 1863,
+      "tilt_steps": 1715,
+      "pan_at_limit": false,
+      "tilt_at_limit": false
+    },
+    "error": "servo 2 temperature 73 C",
+    "sampled_angle_ranges_deg": {
+      "pan": [
+        -0.52734375,
+        4.74609375
+      ],
+      "tilt": [
+        0.263671875,
+        4.658203125
+      ]
+    },
+    "post_stop_torque_enabled": {
+      "2": 0,
+      "1": 0
+    },
+    "post_stop_temperatures_c": {
+      "2": [
+        34
+      ],
+      "1": [
+        34,
+        35
+      ]
+    },
+    "post_stop_statuses": {
+      "2": [
+        0
+      ],
+      "1": [
+        0
+      ]
+    }
+  },
+  "operator_requested_larger_retry": {
+    "kind": "operator-requested visible direction sweeps and combined rectangle",
+    "laser_commands": "STATUS/OFF only; no ARM/PULSE",
+    "speed_steps_s": 350,
+    "waypoints_deg": [
+      [
+        0,
+        0
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        -10,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        0,
+        -5
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        8,
+        4
+      ],
+      [
+        -8,
+        4
+      ],
+      [
+        -8,
+        -4
+      ],
+      [
+        8,
+        -4
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "visual_sign_and_cable_confirmation": "awaiting operator",
+    "passed_telemetry": true,
+    "pico_before": {
+      "max_pulse_ms": 100,
+      "ok": true,
+      "gp0": 0,
+      "reason": "host_off",
+      "heartbeat_ms": 250,
+      "armed": false,
+      "version": "pico-cutoff-1"
+    },
+    "initial": {
+      "time_s": 655910.451562125,
+      "pan_rad": 0.0260776733940559,
+      "tilt_rad": 0.021475731030398976,
+      "pan_steps": 1886,
+      "tilt_steps": 1726,
+      "pan_at_limit": false,
+      "tilt_at_limit": false
+    },
+    "final": {
+      "time_s": 655928.555049583,
+      "pan_rad": 0.006135923151542565,
+      "tilt_rad": -0.0046019423636569235,
+      "pan_steps": 1873,
+      "tilt_steps": 1709,
+      "pan_at_limit": false,
+      "tilt_at_limit": false
+    },
+    "max_sampled_following_error_deg": 5.269085619211621,
+    "final_torque_enabled": {
+      "2": 0,
+      "1": 0
+    },
+    "observed_encoder_angle_ranges_deg": {
+      "pan": [
+        -9.755859375,
+        9.580078125
+      ],
+      "tilt": [
+        -4.5703125,
+        4.658203125
+      ]
+    },
+    "operator_confirmation": {
+      "pan_positive_to_turret_right": true,
+      "tilt_positive_up": true,
+      "cables_loose_through_combined_rectangle": true
+    }
+  },
+  "interpretation": [
+    "Individual axes at nominal +/-10 deg pan and +/-5 deg tilt; combined rectangle nominal +/-8 pan / +/-4 tilt. User confirmed directions and loose cables.",
+    "First attempt stopped on a 73 C pan sample. Both torque states were verified OFF. Twenty follow-up samples were 34 C pan / 34-35 C tilt, status zero. This suggests transient telemetry but does not establish cause. No temperature cutoff was raised.",
+    "A deliberate, newly preflighted repeat completed without another fault; no automatic fault rearm was added.",
+    "Sampled following error includes feedback/sample timing; this is direction/clearance acceptance, not fast ball-tracking or calibrated pointing accuracy.",
+    "Laser was kept disarmed; no ARM/PULSE commands occurred in these motion checks."
+  ],
+  "accepted_updates": {
+    "pan_sign": 1,
+    "tilt_sign": 1,
+    "signs_verified": true,
+    "intrinsics_measured": false,
+    "extrinsics_measured": false,
+    "boresight_verified": false
+  },
+  "software_checks": {
+    "make_check": "passed",
+    "project_tests": 245,
+    "bench_tests": 62,
+    "pico_tests": 9,
+    "total": 316,
+    "calibration_backend_tests": 3
+  }
+}
