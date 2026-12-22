@@ -91,6 +91,18 @@ separate from learned tracking/control. The original ML handoff prohibited Pico 
 explicitly requested supervised learned firing; the new fire mode is separate,
 calibration-gated and manually armed. Main is unchanged.
 
+## Photo/CAD initialization — 2026-12-22
+
+User supplied IMG_3434/3436/3437 with rulers and requested using them with CAD.
+The profile now seeds camera position at [0.0375,-0.125,0.046] metres relative to
+the common axis intersection. Nominal horn-relative sideways separation is about
+15.3 cm, versus 12.5 cm from the common-axis origin; these are different references.
+This is CAD-derived initialization supported by photo layout, not accepted camera
+extrinsics. Yaw/pitch remain provisional, geometry.measured=false and boresight
+unverified. No physical devices were opened during this review. See
+[CAMERA_ALIGNMENT_SEED.md](../docs/CAMERA_ALIGNMENT_SEED.md). Actual angular/beam
+alignment and apple diameter are still needed.
+
 ## Remaining camera-to-system work
 
 - Identify the actual camera/backend and log requested versus delivered mode/FPS.

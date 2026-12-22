@@ -1,6 +1,7 @@
 """Camera-to-turret geometry and joint/encoder mapping for the live turret.
 
-Turret frame (same as the simulator): origin at the pan/tilt pivot, ``x`` along
+Turret frame (same as the simulator): origin at the intersection of the pan
+axis line and tilt shaft line (not the side horn face), ``x`` along
 the home direction, ``y`` to the right, ``z`` up. Pan is positive to the right,
 tilt positive up. The camera is fixed beside the turret; its offset and
 orientation must be measured. Until then the values in config/live_turret.toml

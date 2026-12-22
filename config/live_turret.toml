@@ -16,8 +16,8 @@ capture_latency_s = 0.03         # exposure-to-program delay (provisional)
 [geometry]
 # Camera position and optical-axis direction in the turret frame
 # (x forward from home, y right, z up, metres). MEASURE THESE.
-camera_offset_m = [0.0, 0.0, 0.0]
-camera_yaw_deg = 0.0
+camera_offset_m = [0.0375, -0.125, 0.046] # CAD seed at axis intersection; NOT measured extrinsics
+camera_yaw_deg = 0.0             # provisional; check actual webcam/beam angles
 camera_pitch_deg = 0.0
 measured = false
 

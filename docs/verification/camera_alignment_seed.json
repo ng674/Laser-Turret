@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-22",
+  "classification": "CAD-derived initialization, photograph-supported layout; not accepted physical extrinsics",
+  "cad": "cad/turret_v8_K1Max/cad/main.scad",
+  "cad_sha256": "f8c813ee8c7722cffa010b75a8af28335c7d6b6c9373e2c2b6a1adfaefd8ecaa",
+  "photos": [
+    {
+      "file": "IMG_3434.HEIC",
+      "sha256": "0861386da79bf827353c2e476b7286f80b647dbbe53d242ca7e11cbeb0d9bc18"
+    },
+    {
+      "file": "IMG_3436.HEIC",
+      "sha256": "3ff5e06420297063c02db464a5918d0902e0008be391386e63aa480f051d394c"
+    },
+    {
+      "file": "IMG_3437.HEIC",
+      "sha256": "ac678b663dd45aa792124ec03a0150964cfed3500cd43429b67d93a8f3b33b80"
+    }
+  ],
+  "cad_coordinates_mm": {
+    "common_axis_intersection": [
+      0.0,
+      0.0,
+      107.0
+    ],
+    "upper_metal_horn_outer_face_centre": [
+      -27.8,
+      0.0,
+      107.0
+    ],
+    "rotating_head_mount_face_centre": [
+      -21.0,
+      0.0,
+      107.0
+    ],
+    "camera_lens_proxy_midplane": [
+      125.0,
+      -37.5,
+      153.0
+    ]
+  },
+  "runtime_frame": "x forward (-CAD Y), y right (-CAD X), z up (CAD Z)",
+  "camera_from_upper_metal_horn_mm_forward_right_up": [
+    37.5,
+    -152.8,
+    46.0
+  ],
+  "camera_from_rotating_head_face_mm_forward_right_up": [
+    37.5,
+    -146.0,
+    46.0
+  ],
+  "camera_from_common_axis_intersection_mm_forward_right_up": [
+    37.5,
+    -125.0,
+    46.0
+  ],
+  "lens_proxy_fore_aft_interval_mm": [
+    36,
+    39
+  ],
+  "nominal_laser_line_right_offset_from_axis_intersection_mm": 7,
+  "photo_observations": [
+    "Camera is on the firing-left side, higher than the tilt axis.",
+    "Vertical ruler shows lens roughly around the 14-15 cm scale position with the lower ruler end near table level around 30 cm; this is approximate and affected by depth/perspective.",
+    "Horizontal and side rulers are not in the same depth plane as all reference points; no precise pixel-to-mm offset was certified from these oblique photos.",
+    "Real folding clip and strap placement are not fully constrained by CAD."
+  ],
+  "not_measured": [
+    "actual lens optical centre position and pose",
+    "webcam yaw/pitch/roll",
+    "laser boresight and actual emission-line offset",
+    "apple diameter"
+  ],
+  "geometry_measured": false,
+  "boresight_verified": false,
+  "hardware_opened": false
+}
