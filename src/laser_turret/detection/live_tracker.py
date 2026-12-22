@@ -471,7 +471,8 @@ def run(
                     and measured_fps < 27.0
                 ):
                     fps_color = (0, 0, 255)
-                _draw_text(cv2, preview, "VISION_ONLY - no actuation", 0, (0, 220, 255))
+                mode_banner = getattr(args, "mode_banner", "VISION_ONLY - no actuation")
+                _draw_text(cv2, preview, mode_banner, 0, (0, 220, 255))
                 _draw_text(cv2, preview, status, 1, (255, 255, 255))
                 _draw_text(
                     cv2,

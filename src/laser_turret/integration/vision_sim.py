@@ -64,6 +64,31 @@ class CameraIntrinsics:
             raise ValueError("live integration requires a measured camera calibration")
         return calibration
 
+    @classmethod
+    def from_horizontal_fov(
+        cls,
+        width_px: int,
+        height_px: int,
+        horizontal_fov_deg: float,
+        *,
+        source: str = "provisional horizontal field of view",
+    ) -> CameraIntrinsics:
+        """Create an approximate centered pinhole model for simulation demos."""
+
+        if not math.isfinite(horizontal_fov_deg) or not 1.0 < horizontal_fov_deg < 179.0:
+            raise ValueError("horizontal field of view must be between 1 and 179 degrees")
+        focal_length_px = width_px / (2.0 * math.tan(math.radians(horizontal_fov_deg) / 2.0))
+        return cls(
+            width_px=width_px,
+            height_px=height_px,
+            fx_px=focal_length_px,
+            fy_px=focal_length_px,
+            cx_px=width_px / 2.0,
+            cy_px=height_px / 2.0,
+            measured=False,
+            source=source,
+        )
+
 
 class SimulatedPlant(Protocol):
     @property

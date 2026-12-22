@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import math
 import tempfile
 import unittest
 from pathlib import Path
@@ -70,6 +71,19 @@ class VisionSimulationIntegrationTests(unittest.TestCase):
         self.assertGreater(right_up.tilt_rad, 0.0)
         self.assertLess(left_down.pan_rad, 0.0)
         self.assertLess(left_down.tilt_rad, 0.0)
+
+    def test_provisional_fov_model_centers_image_and_maps_right_edge(self) -> None:
+        intrinsics = CameraIntrinsics.from_horizontal_fov(1280, 720, 70.0)
+        self.assertFalse(intrinsics.measured)
+        adapter = PinholeBearingAdapter(intrinsics)
+        center = adapter.bearing(timestamp_s=0.0, x_px=640.0, y_px=360.0)
+        near_right_edge = adapter.bearing(timestamp_s=0.0, x_px=1279.0, y_px=360.0)
+        self.assertAlmostEqual(center.pan_rad, 0.0)
+        self.assertAlmostEqual(near_right_edge.pan_rad, math.radians(35.0), delta=0.002)
+
+    def test_provisional_fov_model_rejects_invalid_angle(self) -> None:
+        with self.assertRaisesRegex(ValueError, "between 1 and 179"):
+            CameraIntrinsics.from_horizontal_fov(1280, 720, 180.0)
 
     def test_out_of_frame_pixel_is_invalid(self) -> None:
         bearing = PinholeBearingAdapter(self.intrinsics).bearing(
