@@ -1,0 +1,63 @@
+{
+  "schema": "laser_turret.rectangular_target/v1",
+  "width_m": 0.44,
+  "height_m": 0.335,
+  "image_corners_px": [
+    [
+      124.66666666666667,
+      14.666666666666666
+    ],
+    [
+      550.6666666666666,
+      18.0
+    ],
+    [
+      556.6666666666666,
+      348.6666666666667
+    ],
+    [
+      118.0,
+      350.0
+    ]
+  ],
+  "rotation_camera_from_target": [
+    [
+      0.999811946253805,
+      -0.0021911502955930594,
+      -0.019268393512712572
+    ],
+    [
+      0.0029605518062828288,
+      0.999195560376662,
+      0.0399933401527127
+    ],
+    [
+      0.019165261834395503,
+      -0.04004286433249236,
+      0.9990141449223172
+    ]
+  ],
+  "translation_camera_m": [
+    -0.1971674879190819,
+    -0.15982208028633407,
+    0.4974218077802275
+  ],
+  "centre_camera_m": [
+    0.022424122582243355,
+    0.008194497474139056,
+    0.494930985608102
+  ],
+  "reprojection_rms_px": 1.476583644604099,
+  "scope": "target plane relative to camera, not camera-to-servo calibration",
+  "camera_name": "HD Pro Webcam C920",
+  "image_size": [
+    640,
+    360
+  ],
+  "camera_intrinsics": "config/camera/c920_640x360_intrinsics.json",
+  "intrinsics_sha256": "6b37e7d85ff0df018b6ca41b8eff95ec1e2ac8fb7db58b01530fb1ef8b4f26d7",
+  "hardware_opened": false,
+  "reference_pose_requires_stability_check": true,
+  "fit_method": "IPPE initial candidates with LM refinement; unchanged 2 px gate",
+  "reused_saved_clicks": true
+}

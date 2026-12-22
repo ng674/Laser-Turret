@@ -15,11 +15,16 @@ Run:
 ```
 
 The tool opens only the camera and freezes one view. Click outer corners clockwise:
-top-left, top-right, bottom-right, bottom-left; press Enter to save. For rounded
+top-left, top-right, bottom-right, bottom-left. The fourth valid click saves
+automatically; Enter can retry an existing selection. For rounded
 corners, select where the straight outer edges would meet, rather than an inner
 groove or arbitrary point on the curved edge. Right-click undoes a selection;
 R captures a fresh view if the plate has moved. Q cancels without accepting it.
 The size must refer to those same straight outer edges.
+
+Selections and rejection reasons are recorded even on cancellation. Hiding the
+window no longer silently cancels. The fit uses IPPE initial poses followed by
+standard LM refinement before applying the unchanged 2 px error gate.
 
 The fit uses accepted camera intrinsics/distortion and checks finite dimensions,
 convex corner order, clipping, target area, positive depth and reprojection error.
@@ -38,6 +43,10 @@ because a plate pose was saved. Initial beam checks must remain bounded and
 operator-supervised; subsequent validation needs independent positions/ranges,
 live target tracking, loss/stop checks, and fault-free demo repetitions.
 
+The user's saved selection passed at 1.477 px after refinement; no new clicks
+were required. The estimated target centre is about 0.495 m along the camera
+optical axis. Camera-to-servo extrinsics and beam alignment remain unqualified.
+
 The new target geometry is tested with synthetic tilted rectangles, camera
 lens distortion, metric point reconstruction and invalid/outside selections.
-The complete `make check` run passes 319 tests at this preparation stage.
+The complete `make check` run passes 322 tests at this preparation stage.

@@ -51,6 +51,32 @@ class AlignmentTargetTests(unittest.TestCase):
         )
         self.assertLess(pose.reprojection_rms_px, 1e-6)
 
+    def test_saved_near_frontal_manual_selection_is_refined_before_error_gate(self):
+        intrinsics = replace(
+            self.intrinsics,
+            fx_px=487.0791847256753,
+            fy_px=486.87490368461704,
+            cx_px=316.9926499499602,
+            cy_px=172.19945091647122,
+            distortion=(
+                0.05095030710349688,
+                -0.18006322141659206,
+                0.001429323407141147,
+                0.000987025206494011,
+                0.15673117732132993,
+            ),
+        )
+        points = [
+            [124.6666666667, 14.6666666667],
+            [550.6666666667, 18.0],
+            [556.6666666667, 348.6666666667],
+            [118.0, 350.0],
+        ]
+        pose = fit_rectangular_target(points, 0.44, 0.335, intrinsics)
+        self.assertLess(pose.reprojection_rms_px, 2.0)
+        self.assertAlmostEqual(pose.reprojection_rms_px, 1.47658, places=3)
+        self.assertTrue(0.45 < pose.centre_camera_m[2] < 0.55)
+
     def test_rejects_bad_order_clipped_corners_invalid_dimensions_and_outside_rays(self):
         for corners in (
             self.corners[[0, 2, 1, 3]],

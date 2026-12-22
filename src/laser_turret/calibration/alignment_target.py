@@ -91,6 +91,19 @@ def fit_rectangular_target(image_corners_px, width_m, height_m, intrinsics, *, m
     result = cv2.solvePnPGeneric(object_points, points, matrix, distortion, flags=cv2.SOLVEPNP_IPPE)
     candidates = []
     for rotation_vector, translation in zip(result[1], result[2]):
+        # IPPE supplies initial poses; noisy near-frontal manual corners need
+        # nonlinear refinement before the unchanged reprojection gate is applied.
+        try:
+            rotation_vector, translation = cv2.solvePnPRefineLM(
+                object_points,
+                points,
+                matrix,
+                distortion,
+                rotation_vector.copy(),
+                translation.copy(),
+            )
+        except cv2.error:
+            continue
         rotation = cv2.Rodrigues(rotation_vector)[0]
         translation = translation.reshape(3)
         located = (rotation @ object_points.T).T + translation
