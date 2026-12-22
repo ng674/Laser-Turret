@@ -13,6 +13,18 @@ dependencies = []
 vision = ["numpy>=2.0", "opencv-contrib-python>=4.10"]
 ml = ["numpy>=2.0", "torch>=2.5", "torchvision>=0.20"]
 sim = ["mujoco>=3.2", "gymnasium>=1.0"]
+# YOLO-World detector: offline study (docs/YOLO_WORLD_PERCEPTION.md) and live turret.
+# Runs on CUDA, Apple Silicon (MPS), or CPU.
+yolo_world = [
+    "numpy>=2.0",
+    "opencv-contrib-python>=4.10",
+    "torch>=2.5",
+    "torchvision>=0.20",
+    "ultralytics>=8.3",
+]
+# Hierarchical skeet PPO in simulation (docs/SKEET_PPO.md); checked with
+# torch 2.11 and gymnasium 1.3.
+rl = ["numpy>=2.0", "torch>=2.5", "gymnasium>=1.0"]
 dev = ["pytest>=8.0", "ruff>=0.8", "mypy>=1.13"]
 
 [project.scripts]
@@ -23,6 +35,8 @@ laser-turret-label-drift = "laser_turret.evaluation.annotate_drift:main"
 laser-turret-export-drift-dataset = "laser_turret.evaluation.export_drift_dataset:main"
 laser-turret-train-drift = "laser_turret.evaluation.train_drift:main"
 laser-turret-calibrate-camera = "laser_turret.calibration.capture:main"
+laser-turret-offline-perception = "laser_turret.offline_perception.cli:main"
+laser-turret-skeet-ppo = "laser_turret.control.skeet_train:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

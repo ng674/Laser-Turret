@@ -61,3 +61,28 @@ pid_metrics, q_metrics = compare_with_pid(bearings, seed=530)
 
 PID remains the controller of record. Keep it unless a later held-out run shows
 the learned policy is better and still inside every safety constraint.
+
+## Hierarchical skeet PPO (simulation only)
+
+`skeet_envs.py`, `ppo.py`, and `skeet_train.py` implement the two-agent
+skeet experiment described in [docs/SKEET_PPO.md](../../../docs/SKEET_PPO.md).
+Agent 1 sends normalized pan/tilt velocity commands to the same fake plant.
+Agent 2 picks hold or fire. "Fire" is a simulated shot that is scored against a
+simulated clay trajectory. Nothing here imports hardware, serial, or Pico code,
+and nothing drives an optical source. The repository's rule against
+autonomous firing decisions was waived by the project owner for this
+simulation study only. See the docs file before connecting it to anything.
+
+The safety gate is the same as for PID. Commands are clamped to the
+provisional joint limits. A stale measurement (older than 150 ms) or a lost
+track forces `HOLD`, whatever the policy outputs. A lost track also ends the
+episode.
+
+These modules need `numpy`, `gymnasium`, and `torch` (the `rl` extra). They
+are kept out of `laser_turret.control`'s `__init__` so that importing the
+package stays dependency-free:
+
+```bash
+PYTHONPATH=src python3 -m laser_turret.control.skeet_train train
+PYTHONPATH=src python3 -m laser_turret.control.skeet_train evaluate --run runs/skeet_ppo/<stamp>
+```
